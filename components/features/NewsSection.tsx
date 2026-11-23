@@ -2,6 +2,7 @@
 
 import { FC, useEffect, useState } from "react";
 import { DEFAULT_FROM, DEFAULT_TO } from "@/lib/constants";
+import { BASE_PATH } from "@/lib/basePath";
 
 interface INewsArticle {
   id: string;
@@ -88,7 +89,7 @@ export const NewsSection: FC<INewsSectionProps> = ({
     let active = true;
     setLoading(true);
     setError(null);
-    fetch(`/api/news?from=${encodeURIComponent(from)}&to=${encodeURIComponent(to)}`)
+    fetch(`${BASE_PATH}/api/news?from=${encodeURIComponent(from)}&to=${encodeURIComponent(to)}`)
       .then((res) => res.json())
       .then((data: { articles?: INewsArticle[]; error?: string }) => {
         if (!active) return;

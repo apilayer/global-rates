@@ -14,6 +14,7 @@ import { NewsSection } from "@/components/features/NewsSection";
 import { FAQSection } from "@/components/features/FAQSection";
 import { currencyService } from "@/services/currency.service";
 import { PAIR_STORAGE_KEY, CURRENCIES } from "@/lib/constants";
+import { BASE_PATH } from "@/lib/basePath";
 
 // USD is the fixed anchor; the counterpart currency comes from the visitor's
 // ipstack location (see the geo effect below). EUR is only a neutral pre-geo /
@@ -60,7 +61,7 @@ export default function Home() {
     }
     (async () => {
       try {
-        const res = await fetch("/api/geo");
+        const res = await fetch(`${BASE_PATH}/api/geo`);
         const data = (await res.json()) as { currency?: string | null };
         // Check the visitor's local currency against USD. USD stays the base;
         // the counterpart is whatever ipstack resolves (never hardcoded).

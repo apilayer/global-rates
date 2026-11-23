@@ -2,6 +2,7 @@
 
 import { FC, useEffect, useMemo, useState } from "react";
 import { formatNumber } from "@/lib/utils";
+import { BASE_PATH } from "@/lib/basePath";
 
 interface IChartSectionProps {
   from: string;
@@ -139,7 +140,7 @@ function CandlestickChart({
   useEffect(() => {
     let active = true;
     setLive(null);
-    fetch(`/api/timeseries?base=${encodeURIComponent(from)}&to=${encodeURIComponent(to)}`)
+    fetch(`${BASE_PATH}/api/timeseries?base=${encodeURIComponent(from)}&to=${encodeURIComponent(to)}`)
       .then((r) => r.json())
       .then((d: { candles?: ICandle[] }) => {
         if (active && Array.isArray(d.candles) && d.candles.length > 0) {

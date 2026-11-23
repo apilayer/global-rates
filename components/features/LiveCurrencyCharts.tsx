@@ -3,6 +3,7 @@
 import { FC, useEffect, useState } from "react";
 import { CURRENCIES, POPULAR_PAIRS } from "@/lib/constants";
 import { formatNumber } from "@/lib/utils";
+import { BASE_PATH } from "@/lib/basePath";
 
 interface ILiveCurrencyChartsProps {
   from: string;
@@ -28,7 +29,7 @@ export const LiveCurrencyCharts: FC<ILiveCurrencyChartsProps> = ({
   useEffect(() => {
     let active = true;
     const symbols = pairs.map((p) => p.to).join(",");
-    fetch(`/api/fluctuation?base=${encodeURIComponent(from)}&symbols=${encodeURIComponent(symbols)}`)
+    fetch(`${BASE_PATH}/api/fluctuation?base=${encodeURIComponent(from)}&symbols=${encodeURIComponent(symbols)}`)
       .then((r) => r.json())
       .then((d: { rates?: Record<string, IFluctuation> }) => {
         if (active && d.rates) setData(d.rates);

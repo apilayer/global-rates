@@ -1,6 +1,7 @@
 "use client";
 
 import { FC } from "react";
+import { BASE_PATH } from "@/lib/basePath";
 
 export const Footer: FC = () => {
   return (
@@ -22,7 +23,7 @@ export const Footer: FC = () => {
             <ul className="flex flex-col gap-2 text-xs text-(--color-text-muted)">
               <li><a href="/#converter" className="transition-colors hover:text-(--color-brand)">Currency Converter</a></li>
               <li><a href="/#charts" className="transition-colors hover:text-(--color-brand)">Currency Charts</a></li>
-              <li><a href="/compare" className="transition-colors hover:text-(--color-brand)">Rate Comparison</a></li>
+              <li><a href={`${BASE_PATH}/compare`} className="transition-colors hover:text-(--color-brand)">Rate Comparison</a></li>
               <li><a href="/#faq" className="transition-colors hover:text-(--color-brand)">FAQ</a></li>
             </ul>
           </div>
