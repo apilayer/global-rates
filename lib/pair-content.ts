@@ -92,6 +92,9 @@ export async function getPairContent({ from, to }: IPair): Promise<IPairContent>
   const rate = latest ? crossRate(latest, from, to) : null;
   const timestamp = latest?.timestamp ?? null;
   const asOf = timestamp ? formatTimestamp(timestamp) : null;
+  const asDate = timestamp
+    ? new Date(timestamp * 1000).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" })
+    : null;
   const fromName = currencyName(from);
   const toName = currencyName(to);
   const stats = statsOf(series, 30);
@@ -125,10 +128,11 @@ export async function getPairContent({ from, to }: IPair): Promise<IPairContent>
     url: `${SITE_URL}${pairPath(from, to)}`,
     title: `Convert ${fromName} to ${toName} (${from} to ${to})`,
     h1: `Convert ${fromName} to ${toName}`,
+    // Kept under ~155 characters so search results show it whole.
     description:
-      rate != null && asOf
-        ? `Convert ${fromName} to ${toName} at the mid-market rate: 1 ${from} = ${fmtRate(rate)} ${to} as of ${asOf}. See the 30-day ${from} to ${to} chart and a quick conversion table.`
-        : `Convert ${fromName} to ${toName} at the mid-market rate, with a 30-day ${from} to ${to} chart and a quick conversion table.`,
+      rate != null && asDate
+        ? `1 ${from} = ${fmtRate(rate)} ${to} (mid-market, ${asDate}). Convert ${fromName} to ${toName} with a 30-day chart and conversion table.`
+        : `Convert ${fromName} to ${toName} at the mid-market rate, with a 30-day ${from} to ${to} chart and a conversion table.`,
     rate,
     inverse: rate ? 1 / rate : null,
     timestamp,

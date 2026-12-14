@@ -14,7 +14,7 @@ export const SITE = {
   publicPath: BASE_PATH || DEFAULT_PATH,
   tagline: "What is the exchange rate today?",
   description:
-    "Convert any amount between 170+ world currencies at mid-market rates, see how the rate has moved over time, and compare what money transfer providers actually pay out. Free, no sign-up, powered by the Exchangerates API.",
+    "Free currency converter for 170+ currencies at the mid-market rate, refreshed every 30 minutes. See rate charts and compare money transfer providers.",
   locale: "en_US",
 } as const;
 

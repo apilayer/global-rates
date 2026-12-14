@@ -174,6 +174,33 @@ function PairSchema({ c }: { c: IPairContent }) {
     "@context": "https://schema.org",
     "@graph": [
       {
+        "@type": "WebPage",
+        "@id": c.url,
+        url: c.url,
+        name: c.title,
+        description: c.description,
+        inLanguage: "en",
+        isPartOf: { "@type": "WebSite", name: SITE.name, url: SITE_URL },
+        breadcrumb: { "@id": `${c.url}#breadcrumb` },
+        mainEntity: { "@id": `${c.url}#rate` },
+        ...(c.timestamp ? { dateModified: new Date(c.timestamp * 1000).toISOString() } : {}),
+      },
+      ...(c.rate != null
+        ? [
+            {
+              "@type": "ExchangeRateSpecification",
+              "@id": `${c.url}#rate`,
+              currency: c.from,
+              currentExchangeRate: {
+                "@type": "UnitPriceSpecification",
+                price: Number(c.rate.toPrecision(8)),
+                priceCurrency: c.to,
+                ...(c.timestamp ? { validFrom: new Date(c.timestamp * 1000).toISOString() } : {}),
+              },
+            },
+          ]
+        : []),
+      {
         "@type": "FAQPage",
         "@id": `${c.url}#faq`,
         mainEntity: c.faqs.map((f) => ({
@@ -184,6 +211,7 @@ function PairSchema({ c }: { c: IPairContent }) {
       },
       {
         "@type": "BreadcrumbList",
+        "@id": `${c.url}#breadcrumb`,
         itemListElement: [
           { "@type": "ListItem", position: 1, name: "Currency converter", item: SITE_URL },
           { "@type": "ListItem", position: 2, name: `${c.from} to ${c.to}`, item: c.url },
