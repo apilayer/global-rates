@@ -50,7 +50,7 @@ export default async function PairPage({ params }: Props) {
 
       <main className="flex-1">
         <section className="bg-(--color-brand) text-white">
-          <div className="mx-auto grid max-w-[1400px] items-start gap-10 px-4 pb-12 pt-10 sm:px-6 lg:grid-cols-[1fr_440px] lg:gap-20 lg:pb-16 lg:pt-16">
+          <div className="mx-auto grid max-w-[1400px] items-start gap-10 px-8 pb-12 pt-10 sm:px-12 lg:grid-cols-[1fr_440px] lg:gap-20 lg:pb-16 lg:pt-16">
             <div className="max-w-xl">
               <nav aria-label="Breadcrumb" className="text-sm text-white/80">
                 <Link href="/" className="underline-offset-4 hover:underline">
@@ -125,7 +125,7 @@ export default async function PairPage({ params }: Props) {
           </section>
 
           <section id="faq" className="mx-auto max-w-[1400px] px-4 sm:px-6">
-            <h2 className="mb-4 border-b border-(--color-border) pb-3 text-3xl font-bold tracking-[-0.01em] text-(--color-text)">
+            <h2 className="mb-5 text-3xl font-bold tracking-[-0.01em] text-(--color-text)">
               {from} to {to}: frequently asked questions
             </h2>
             <div className="mx-auto max-w-3xl divide-y divide-(--color-border) overflow-hidden rounded-xl border border-(--color-border) bg-(--color-surface)">

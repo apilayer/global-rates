@@ -113,7 +113,7 @@ export const NewsSection: FC<INewsSectionProps> = ({
   return (
     <section id="news" className="w-full scroll-mt-28">
       <div className="mx-auto max-w-[1400px] px-4 sm:px-6">
-        <div className="mb-4 flex items-end justify-between gap-3 border-b border-(--color-border) pb-3">
+        <div className="mb-5 flex items-end justify-between gap-3">
           <div>
             <h2 className="text-3xl font-bold tracking-[-0.01em] text-(--color-text)">
               Financial news

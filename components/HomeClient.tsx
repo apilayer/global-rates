@@ -148,7 +148,7 @@ export function HomeClient({ initial }: { initial: IHomeInitial }) {
       <main className="flex-1">
         {/* Hero: flat blue band; the converter card overlaps its bottom edge on wide screens */}
         <section id="top" className="scroll-mt-28 bg-(--color-brand) text-white">
-          <div className="mx-auto grid max-w-[1400px] items-start gap-10 px-4 pb-12 pt-12 sm:px-6 lg:grid-cols-[1fr_440px] lg:gap-20 lg:pb-16 lg:pt-20">
+          <div className="mx-auto grid max-w-[1400px] items-start gap-10 px-8 pb-12 pt-12 sm:px-12 lg:grid-cols-[1fr_440px] lg:gap-20 lg:pb-16 lg:pt-20">
             <div className="max-w-xl">
               <h1 className="text-5xl font-bold leading-[1.02] tracking-[-0.02em] md:text-7xl">Currency converter</h1>
               <p className="mt-6 text-lg leading-relaxed text-white/85">

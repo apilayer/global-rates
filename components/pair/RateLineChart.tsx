@@ -12,7 +12,7 @@ const label = (iso: string) =>
 export function RateLineChart({ series, from, to }: { series: ISeriesPoint[]; from: string; to: string }) {
   if (series.length < 2) {
     return (
-      <div className="grid h-[240px] place-items-center rounded-xl border border-(--color-border) bg-(--color-bg) text-sm text-(--color-text-muted)">
+      <div className="grid h-[240px] place-items-center rounded-lg bg-(--color-surface-2) text-sm text-(--color-text-muted)">
         Chart data is unavailable right now.
       </div>
     );
@@ -33,7 +33,7 @@ export function RateLineChart({ series, from, to }: { series: ISeriesPoint[]; fr
   const ticks = [0, Math.floor((series.length - 1) / 2), series.length - 1];
 
   return (
-    <figure className="rounded-xl border border-(--color-border) bg-(--color-bg) p-4">
+    <figure>
       <div className="flex">
         <svg
           viewBox={`0 0 ${W} ${H}`}

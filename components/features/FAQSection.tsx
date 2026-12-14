@@ -8,7 +8,7 @@ export const FAQSection: FC = () => {
   return (
     <section id="faq" className="w-full scroll-mt-28">
       <div className="mx-auto max-w-[1400px] px-4 sm:px-6">
-        <div className="mb-4 border-b border-(--color-border) pb-3">
+        <div className="mb-5">
           <h2 className="text-3xl font-bold tracking-[-0.01em] text-(--color-text)">
             Frequently asked questions
           </h2>

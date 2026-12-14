@@ -62,31 +62,23 @@ export function CompareClient({ tickerItems }: { tickerItems: ITickerItem[] }) {
       <TickerTape items={tickerItems} />
 
       <main className="flex-1">
-        <div className="mx-auto max-w-[1400px] space-y-8 px-4 py-8 sm:px-6">
-          {/* Hero */}
-          <section className="relative -mx-4 overflow-hidden border-b border-(--color-border) px-8 pb-8 pt-4 sm:-mx-6 sm:rounded-2xl sm:border sm:px-12 sm:pb-9 sm:pt-8">
-            <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top_left,_var(--color-brand)/16,_transparent_55%)]" />
-            <div className="relative">
-              <p className="text-xs font-semibold text-(--color-brand)">
-                Forex comparison
-              </p>
-              <h1 className="mt-2 max-w-3xl text-[2rem] font-semibold leading-[1.24] tracking-tight text-(--color-text) md:text-[2.8125rem] md:leading-[3.5rem]">
-                Compare forex &amp; money-transfer rates
-              </h1>
-              <p className="mt-3 max-w-2xl text-sm text-(--color-text-muted) sm:text-base">
-                Enter a pair and amount to see the mid-market rate, then
-                compare what leading forex and remittance providers would give
-                you — and jump straight to their site.
-              </p>
+        {/* Hero: same flat blue band as the converter and pair pages */}
+        <section className="bg-(--color-brand) text-white">
+          <div className="mx-auto max-w-[1400px] px-8 pb-12 pt-12 sm:px-12 lg:pb-16 lg:pt-16">
+            <h1 className="max-w-3xl text-5xl font-bold leading-[1.04] tracking-[-0.02em] md:text-6xl">
+              Compare money transfer rates
+            </h1>
+            <p className="mt-5 max-w-2xl text-lg leading-relaxed text-white/85">
+              Enter an amount and a currency pair to see the mid-market rate and what each provider would pay out.
+            </p>
 
-              {/* Input card */}
-              <div className="mt-6 rounded-2xl border border-(--color-border) bg-(--color-surface) p-4 sm:p-5">
+            <div className="mt-10 rounded-xl bg-(--color-surface) p-5 text-(--color-text) card-lift sm:p-6">
                 <div className="grid gap-3 sm:grid-cols-[1.4fr_auto_1fr_auto_1fr]">
                   <label className="flex flex-col gap-1">
-                    <span className="text-[11px] font-semibold text-(--color-text-muted)">
+                    <span className="text-sm font-medium text-(--color-text-muted)">
                       You send
                     </span>
-                    <div className="flex items-center gap-1 rounded-xl border border-(--color-border) bg-(--color-bg) px-4 py-3 text-2xl font-semibold text-(--color-text) focus-within:border-(--color-brand)">
+                    <div className="flex items-center gap-1 rounded-lg border border-(--color-border-strong) px-4 py-3 text-3xl font-bold tracking-tight text-(--color-text) focus-within:border-(--color-brand) focus-within:ring-1 focus-within:ring-(--color-brand)">
                       <span className="shrink-0 text-(--color-text-muted)">
                         {fromMeta?.symbol}
                       </span>
@@ -109,7 +101,7 @@ export function CompareClient({ tickerItems }: { tickerItems: ITickerItem[] }) {
                       type="button"
                       onClick={swap}
                       aria-label="Swap currencies"
-                      className="grid size-9 place-items-center rounded-full border border-(--color-border) bg-(--color-surface-2) text-(--color-text-muted) transition-colors hover:border-(--color-brand) hover:text-(--color-brand)"
+                      className="grid size-10 place-items-center rounded-full border border-(--color-border-strong) text-(--color-text) transition-colors hover:border-(--color-brand) hover:text-(--color-brand) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--color-brand)"
                     >
                       <svg className="h-4 w-4" fill="currentColor" viewBox="0 0 17 17">
                         <path
@@ -126,32 +118,30 @@ export function CompareClient({ tickerItems }: { tickerItems: ITickerItem[] }) {
                   </div>
                 </div>
 
-                {/* Mid-market reference */}
-                <div className="mt-4 flex flex-wrap items-center gap-x-6 gap-y-1 border-t border-(--color-border) pt-4 text-sm">
-                  <span className="text-(--color-text-muted)">
-                    Mid-market rate{" "}
-                    <span className="font-semibold text-(--color-text)">
-                      {rate
-                        ? `1 ${from} = ${formatNumber(rate, { maximumFractionDigits: 6 })} ${to}`
-                        : loading
-                        ? "loading…"
-                        : "unavailable"}
-                    </span>
-                  </span>
-                  {rate && (
-                    <span className="text-(--color-text-muted)">
-                      At mid-market you&apos;d get{" "}
-                      <span className="font-semibold text-(--color-up)">
+                <p className="mt-5 text-sm text-(--color-text-muted) tabular">
+                  {rate ? (
+                    <>
+                      Mid-market rate{" "}
+                      <span className="font-semibold text-(--color-text)">
+                        1 {from} = {formatNumber(rate, { maximumFractionDigits: 6 })} {to}
+                      </span>
+                      . At that rate you&apos;d get{" "}
+                      <span className="font-semibold text-(--color-text)">
                         {formatNumber(midReceived, { maximumFractionDigits: 2 })} {to}
-                      </span>{" "}
-                      <span className="text-(--color-text-dim)">(reference only)</span>
-                    </span>
+                      </span>
+                      , before any provider margin or fee.
+                    </>
+                  ) : loading ? (
+                    "Getting the rate"
+                  ) : (
+                    "The mid-market rate is unavailable right now."
                   )}
-                </div>
-              </div>
+                </p>
             </div>
-          </section>
+          </div>
+        </section>
 
+        <div className="mx-auto max-w-[1400px] space-y-16 px-4 py-14 sm:px-6">
           {/* Comparison table */}
           <section className="px-4 sm:px-6">
             <div className="mb-3 flex items-end justify-between gap-3">

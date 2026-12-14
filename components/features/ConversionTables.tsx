@@ -80,11 +80,11 @@ const TableBlock: FC<ITableBlockProps> = ({
   onSelectAmount,
 }) => {
   return (
-    <div className="rounded-xl border border-(--color-border) bg-(--color-surface) p-3">
-      <h3 className="mb-2 text-xs font-semibold tracking-wider text-(--color-text-dim) uppercase">
+    <div>
+      <h3 className="mb-3 text-base font-semibold text-(--color-text)">
         Convert {fromName} to {toName}
       </h3>
-      <div className="overflow-x-auto rounded-lg border border-(--color-border) bg-(--color-bg)">
+      <div className="overflow-x-auto rounded-xl border border-(--color-border)">
         <table className="w-full text-sm">
           <caption className="sr-only">
             Rate information of {from}/{to} currency pair

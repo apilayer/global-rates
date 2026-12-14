@@ -137,14 +137,14 @@ function CandlestickChart({
 
   if (candles.length === 0) {
     return (
-      <div className="grid h-[260px] w-full place-items-center rounded-xl border border-(--color-border) bg-(--color-bg) text-sm text-(--color-text-muted) md:h-[360px]">
+      <div className="grid h-[260px] w-full place-items-center rounded-lg bg-(--color-surface-2) text-sm text-(--color-text-muted) md:h-[360px]">
         {fetched === null ? "Loading chart…" : "Chart data is unavailable right now."}
       </div>
     );
   }
 
   return (
-    <div className="relative w-full overflow-hidden rounded-xl border border-(--color-border) bg-(--color-bg) p-4">
+    <div className="relative w-full overflow-hidden">
       <div className="flex">
         <svg
           className="h-[220px] w-full md:h-[320px]"
