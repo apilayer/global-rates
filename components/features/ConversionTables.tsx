@@ -28,7 +28,7 @@ export const ConversionTables: FC<IConversionTablesProps> = ({
     <section className="w-full">
       <div className="mx-auto max-w-[1400px] px-4 sm:px-6">
         <div className="space-y-3">
-          <h2 className="text-xl font-semibold text-(--color-text)">
+          <h2 className="text-3xl font-bold tracking-[-0.01em] text-(--color-text)">
             {from} to {to} exchange rates today
           </h2>
           <p className="text-sm text-(--color-text-muted)">
@@ -91,10 +91,10 @@ const TableBlock: FC<ITableBlockProps> = ({
           </caption>
           <thead className="bg-(--color-surface-2)/70 text-(--color-text-muted)">
             <tr className="border-b border-(--color-border)">
-              <th className="px-4 py-2.5 text-left text-xs font-normal uppercase tracking-wider">
+              <th className="px-4 py-2.5 text-left text-xs font-normal">
                 {from}
               </th>
-              <th className="px-4 py-2.5 text-right text-xs font-normal uppercase tracking-wider">
+              <th className="px-4 py-2.5 text-right text-xs font-normal">
                 {to}
               </th>
             </tr>

@@ -3,7 +3,6 @@
 import { useState, useEffect } from "react";
 import { Header } from "@/components/layout/Header";
 import { TickerTape } from "@/components/layout/TickerTape";
-import { SubNav } from "@/components/layout/SubNav";
 import { Footer } from "@/components/layout/Footer";
 import { ConverterWidget } from "@/components/features/ConverterWidget";
 import { ApiBanner } from "@/components/features/ApiBanner";
@@ -145,71 +144,40 @@ export function HomeClient({ initial }: { initial: IHomeInitial }) {
     <div className="flex min-h-screen flex-col">
       <Header />
       <TickerTape items={initial.ticker} />
-      <SubNav />
 
       <main className="flex-1">
-        <div className="mx-auto max-w-[1400px] px-4 py-6 sm:px-6 md:py-8 space-y-8">
-          {/* Hero — WorldRemit-style converter lead */}
-          <section id="top" className="relative -mx-4 scroll-mt-28 overflow-hidden rounded-none border-b border-(--color-border) px-8 pb-8 pt-4 sm:-mx-6 sm:rounded-2xl sm:border sm:px-12 sm:pb-9 sm:pt-8">
-            <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top_left,_var(--color-brand)/16,_transparent_55%)]" />
-
-            <div className="relative grid items-center gap-8 lg:grid-cols-[1.1fr_minmax(380px,440px)] lg:gap-12">
-              {/* Left — heading + copy */}
-              <div>
-                <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-(--color-text-muted)">
-                  <span>Exchange rates</span>
-                  <span className="text-(--color-text-dim)">/</span>
-                  <span className="text-(--color-text)">{from} → {to}</span>
-                </div>
-
-                <h1 className="mt-3 text-[2rem] font-semibold leading-[1.24] tracking-tight text-(--color-text) md:text-[2.8125rem] md:leading-[3.5rem]">
-                  Currency Converter
-                </h1>
-                <p className="mt-3 max-w-md text-sm text-(--color-text-muted) sm:text-base">
-                  Convert {CURRENCIES[from]?.name ?? from} to{" "}
-                  {CURRENCIES[to]?.name ?? to}, or any of 170+ currencies, at
-                  the latest mid-market exchange rate. Free, no sign-up.
-                </p>
-
-                <div className="mt-5">
-                  {rate != null && <PageMeta from={from} to={to} rate={rate} timestamp={timestamp} />}
-                </div>
-
-                <p className="mt-4 flex max-w-md items-start gap-1.5 text-xs text-(--color-text-muted)">
-                  <svg
-                    className="mt-px h-3.5 w-3.5 shrink-0"
-                    fill="currentColor"
-                    viewBox="0 0 256 256"
-                  >
-                    <path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm0,192a88,88,0,1,1,88-88A88.1,88.1,0,0,1,128,216Zm16-40a8,8,0,0,1-8,8,16,16,0,0,1-16-16V128a8,8,0,0,1,0-16,16,16,0,0,1,16,16v40A8,8,0,0,1,144,176ZM112,84a12,12,0,1,1,12,12A12,12,0,0,1,112,84Z" />
-                  </svg>
-                  <span>
-                    We use the mid-market rate for informational purposes. It
-                    is refreshed every 30 minutes from the Exchangerates API.
-                  </span>
-                </p>
-              </div>
-
-              {/* Right — converter card */}
-              <div id="converter" className="scroll-mt-28">
-                <ConverterWidget
-                  from={from}
-                  to={to}
-                  amount={amount}
-                  onAmountChange={setAmount}
-                  onFromChange={setFrom}
-                  onToChange={setTo}
-                  onSwap={swap}
-                  initial={
-                    initial.rate != null && initial.timestamp != null && from === initial.from && to === initial.to
-                      ? { rate: initial.rate, timestamp: initial.timestamp }
-                      : null
-                  }
-                />
-              </div>
+        {/* Hero: flat blue band; the converter card overlaps its bottom edge on wide screens */}
+        <section id="top" className="scroll-mt-28 bg-(--color-brand) text-white">
+          <div className="mx-auto grid max-w-[1400px] items-start gap-10 px-4 pb-12 pt-12 sm:px-6 lg:grid-cols-[1fr_440px] lg:gap-20 lg:pb-16 lg:pt-20">
+            <div className="max-w-xl">
+              <h1 className="text-5xl font-bold leading-[1.02] tracking-[-0.02em] md:text-7xl">Currency converter</h1>
+              <p className="mt-6 text-lg leading-relaxed text-white/85">
+                Convert {CURRENCIES[from]?.name ?? from} to {CURRENCIES[to]?.name ?? to}, or any of 170+ currencies, at
+                the latest mid-market rate. Free, and you don&apos;t need an account.
+              </p>
+              {rate != null && <PageMeta from={from} to={to} rate={rate} timestamp={timestamp} />}
             </div>
-          </section>
 
+            <div id="converter" className="relative z-10 scroll-mt-28 text-(--color-text) lg:-mb-40">
+              <ConverterWidget
+                from={from}
+                to={to}
+                amount={amount}
+                onAmountChange={setAmount}
+                onFromChange={setFrom}
+                onToChange={setTo}
+                onSwap={swap}
+                initial={
+                  initial.rate != null && initial.timestamp != null && from === initial.from && to === initial.to
+                    ? { rate: initial.rate, timestamp: initial.timestamp }
+                    : null
+                }
+              />
+            </div>
+          </div>
+        </section>
+
+        <div className="mx-auto max-w-[1400px] space-y-16 px-4 py-14 sm:px-6 lg:pt-52">
           <ApiBanner />
           {rate != null && (
             <ConversionTables from={from} to={to} rate={rate} onSelectAmount={selectAmount} />
@@ -252,17 +220,14 @@ function PageMeta({
   timestamp: number | null;
 }) {
   return (
-    <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-xs text-(--color-text-muted)">
-      <span>
-        Mid-market rate{" "}
-        <span className="font-medium text-(--color-text)">1 {from} = {rate.toFixed(4)} {to}</span>
-      </span>
-      {timestamp && (
-        <span>
-          As of{" "}
-          <span className="text-(--color-text) tabular">{formatTimestamp(timestamp)}</span>
-        </span>
-      )}
+    <div className="mt-10 border-t border-white/25 pt-6">
+      <p className="text-3xl font-semibold tabular md:text-4xl">
+        1 {from} = {rate.toFixed(4)} {to}
+      </p>
+      <p className="mt-2 text-sm text-white/80">
+        Mid-market rate{timestamp ? ` on ${formatTimestamp(timestamp)}` : ""}, refreshed every 30 minutes from the
+        Exchangerates API. It&apos;s for information, not a quote you can trade at.
+      </p>
     </div>
   );
 }

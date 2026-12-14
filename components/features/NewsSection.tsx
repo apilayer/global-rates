@@ -115,7 +115,7 @@ export const NewsSection: FC<INewsSectionProps> = ({
       <div className="mx-auto max-w-[1400px] px-4 sm:px-6">
         <div className="mb-4 flex items-end justify-between gap-3 border-b border-(--color-border) pb-3">
           <div>
-            <h2 className="text-xl font-semibold text-(--color-text)">
+            <h2 className="text-3xl font-bold tracking-[-0.01em] text-(--color-text)">
               Financial news
             </h2>
             <p className="text-sm text-(--color-text-muted)">
@@ -126,7 +126,7 @@ export const NewsSection: FC<INewsSectionProps> = ({
             href="#news"
             className="text-sm text-(--color-text-muted) transition-colors hover:text-(--color-brand)"
           >
-            More news ›
+            More news
           </a>
         </div>
 

@@ -1,23 +1,24 @@
 @import "tailwindcss";
 
-/* Shared APILayer devtool system (Open Sans, 600 headings, flat, light only)
-   with Exchangerates API's own mint as the accent. #2b795f is their #5ac4a1
-   taken down in lightness until it clears WCAG AA for body text on #f6f8fa;
-   #5ac4a1 itself is kept for solid fills carrying white text. */
+/* APILayer palette (from apilayer.com). Blue is a flat brand block and the primary action; ink and slate
+   carry text; mist and line separate sections. Green and red are for rate moves only. */
 :root {
-  --bg: #fafafa;
+  --bg: #ffffff;
   --surface: #ffffff;
-  --surface-2: #f4f4f5;
-  --surface-3: #e9e9ec;
-  --border: #e4e4e7;
-  --border-strong: #d4d4d8;
-  --text: #18181b;
-  --text-muted: #52525b;
-  --text-dim: #71717a;
-  --brand: #2b795f;
-  --brand-hover: #23624d;
-  --brand-soft: rgba(90, 196, 161, 0.14);
-  --brand-fill: #5ac4a1;
+  --surface-2: #f5f7fb;
+  --surface-3: #e9eef5;
+  --border: #d9e1ec;
+  --border-strong: #b8c4d4;
+  --text: #10161f;
+  --text-muted: #475467;
+  --text-dim: #667085;
+  --brand: #0566f7;
+  --brand-hover: #003a91;
+  --brand-soft: #e8f0fe;
+  --brand-fill: #0566f7;
+  --navy: #10161f;
+  --navy-2: #27344a;
+  --accent: #0566f7;
   --up: #17865c;
   --down: #d92d4b;
   --warning: #b26a00;
@@ -39,9 +40,12 @@
   --color-up: var(--up);
   --color-down: var(--down);
   --color-warning: var(--warning);
-  --font-sans: var(--font-open-sans);
+  --font-sans: var(--font-ui);
   --font-mono: var(--font-source-code);
   --color-brand-fill: var(--brand-fill);
+  --color-navy: var(--navy);
+  --color-navy-2: var(--navy-2);
+  --color-accent: var(--accent);
 }
 
 html {
@@ -52,12 +56,13 @@ html,
 body {
   background: var(--bg);
   color: var(--text);
-  font-family: var(--font-open-sans), Inter, system-ui, sans-serif;
+  font-family: var(--font-ui), system-ui, sans-serif;
+  font-feature-settings: "tnum";
   -webkit-font-smoothing: antialiased;
 }
 
 ::selection {
-  background: rgba(36, 128, 252, 0.35);
+  background: rgba(5, 102, 247, 0.25);
   color: var(--text);
 }
 
@@ -135,4 +140,9 @@ body {
 /* Keep collapsed FAQ answers in the DOM for crawlers but out of sight. */
 [hidden] {
   display: none !important;
+}
+
+/* One quiet elevation, used only by the converter card where it overlaps the blue band. */
+@utility card-lift {
+  box-shadow: 0 1px 0 rgba(16, 22, 31, 0.06), 0 16px 40px -20px rgba(16, 22, 31, 0.35);
 }

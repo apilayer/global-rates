@@ -67,7 +67,7 @@ export function CompareClient({ tickerItems }: { tickerItems: ITickerItem[] }) {
           <section className="relative -mx-4 overflow-hidden border-b border-(--color-border) px-8 pb-8 pt-4 sm:-mx-6 sm:rounded-2xl sm:border sm:px-12 sm:pb-9 sm:pt-8">
             <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top_left,_var(--color-brand)/16,_transparent_55%)]" />
             <div className="relative">
-              <p className="text-xs font-semibold uppercase tracking-widest text-(--color-brand)">
+              <p className="text-xs font-semibold text-(--color-brand)">
                 Forex comparison
               </p>
               <h1 className="mt-2 max-w-3xl text-[2rem] font-semibold leading-[1.24] tracking-tight text-(--color-text) md:text-[2.8125rem] md:leading-[3.5rem]">
@@ -83,7 +83,7 @@ export function CompareClient({ tickerItems }: { tickerItems: ITickerItem[] }) {
               <div className="mt-6 rounded-2xl border border-(--color-border) bg-(--color-surface) p-4 sm:p-5">
                 <div className="grid gap-3 sm:grid-cols-[1.4fr_auto_1fr_auto_1fr]">
                   <label className="flex flex-col gap-1">
-                    <span className="text-[11px] font-semibold uppercase tracking-wider text-(--color-text-muted)">
+                    <span className="text-[11px] font-semibold text-(--color-text-muted)">
                       You send
                     </span>
                     <div className="flex items-center gap-1 rounded-xl border border-(--color-border) bg-(--color-bg) px-4 py-3 text-2xl font-semibold text-(--color-text) focus-within:border-(--color-brand)">
@@ -156,7 +156,7 @@ export function CompareClient({ tickerItems }: { tickerItems: ITickerItem[] }) {
           <section className="px-4 sm:px-6">
             <div className="mb-3 flex items-end justify-between gap-3">
               <div>
-                <h2 className="text-xl font-semibold text-(--color-text)">
+                <h2 className="text-3xl font-bold tracking-[-0.01em] text-(--color-text)">
                   Provider comparison
                 </h2>
                 <p className="text-sm text-(--color-text-muted)">
@@ -171,13 +171,13 @@ export function CompareClient({ tickerItems }: { tickerItems: ITickerItem[] }) {
               <table className="w-full min-w-[720px] text-sm">
                 <thead className="bg-(--color-surface-2)/70 text-(--color-text-muted)">
                   <tr className="border-b border-(--color-border)">
-                    <th className="px-4 py-3 text-left text-xs font-medium uppercase tracking-wider">Provider</th>
-                    <th className="px-4 py-3 text-right text-xs font-medium uppercase tracking-wider">Their rate</th>
-                    <th className="px-4 py-3 text-right text-xs font-medium uppercase tracking-wider">Fee</th>
-                    <th className="px-4 py-3 text-left text-xs font-medium uppercase tracking-wider">Transfer time</th>
-                    <th className="px-4 py-3 text-right text-xs font-medium uppercase tracking-wider">You receive</th>
-                    <th className="px-4 py-3 text-right text-xs font-medium uppercase tracking-wider">vs lowest</th>
-                    <th className="px-4 py-3 text-right text-xs font-medium uppercase tracking-wider"></th>
+                    <th className="px-4 py-3 text-left text-xs font-medium">Provider</th>
+                    <th className="px-4 py-3 text-right text-xs font-medium">Their rate</th>
+                    <th className="px-4 py-3 text-right text-xs font-medium">Fee</th>
+                    <th className="px-4 py-3 text-left text-xs font-medium">Transfer time</th>
+                    <th className="px-4 py-3 text-right text-xs font-medium">You receive</th>
+                    <th className="px-4 py-3 text-right text-xs font-medium">vs lowest</th>
+                    <th className="px-4 py-3 text-right text-xs font-medium"></th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-(--color-border)/60">
@@ -199,7 +199,7 @@ export function CompareClient({ tickerItems }: { tickerItems: ITickerItem[] }) {
                         <div className="flex items-center gap-2">
                           <span className="font-semibold text-(--color-text)">{q.name}</span>
                           {q.isBest && (
-                            <span className="rounded bg-(--color-up)/15 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-(--color-up)">
+                            <span className="rounded bg-(--color-up)/15 px-1.5 py-0.5 text-[10px] font-bold text-(--color-up)">
                               Best
                             </span>
                           )}

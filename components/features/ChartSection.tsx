@@ -31,7 +31,7 @@ export const ChartSection: FC<IChartSectionProps> = ({ from, to, rate, timestamp
         <div className="rounded-xl border border-(--color-border) bg-(--color-surface) p-4 md:p-6">
           <div className="mb-4 flex flex-col justify-between gap-2 md:mb-6 md:flex-row md:items-center">
             <div>
-              <h3 className="text-lg font-semibold text-(--color-text) md:text-xl">
+              <h3 className="text-3xl font-bold tracking-[-0.01em] text-(--color-text)">
                 {from} to {to} chart
               </h3>
               <p className="text-sm text-(--color-text-muted)">

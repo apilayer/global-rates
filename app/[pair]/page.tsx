@@ -49,59 +49,53 @@ export default async function PairPage({ params }: Props) {
       <TickerTape items={ticker} />
 
       <main className="flex-1">
-        <div className="mx-auto max-w-[1400px] space-y-8 px-4 py-6 sm:px-6 md:py-8">
-          <section className="relative -mx-4 overflow-hidden rounded-none border-b border-(--color-border) px-8 pb-8 pt-4 sm:-mx-6 sm:rounded-2xl sm:border sm:px-12 sm:pb-9 sm:pt-8">
-            <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top_left,_var(--color-brand)/16,_transparent_55%)]" />
-            <div className="relative grid items-center gap-8 lg:grid-cols-[1.1fr_minmax(380px,440px)] lg:gap-12">
-              <div>
-                <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-x-2 text-xs text-(--color-text-muted)">
-                  <Link href="/" className="hover:text-(--color-brand)">
-                    Currency converter
-                  </Link>
-                  <span className="text-(--color-text-dim)">/</span>
-                  <span className="text-(--color-text)">
-                    {from} to {to}
-                  </span>
-                </nav>
-                <h1 className="mt-3 text-[2rem] font-semibold leading-[1.24] tracking-tight text-(--color-text) md:text-[2.8125rem] md:leading-[3.5rem]">
-                  {CURRENCIES[from]?.flag} {c.h1} {CURRENCIES[to]?.flag}
-                </h1>
-                {c.rate != null && c.asOf ? (
-                  <>
-                    <p className="mt-4 text-2xl font-semibold text-(--color-text) tabular md:text-3xl">
-                      1 {from} = {fmtRate(c.rate)} {to}
-                    </p>
-                    <p className="mt-1 text-sm text-(--color-text-muted)">
-                      1 {to} = {fmtRate(1 / c.rate)} {from} · Mid-market rate as of{" "}
-                      <time dateTime={new Date(c.timestamp! * 1000).toISOString()}>{c.asOf}</time>
-                    </p>
-                  </>
-                ) : (
-                  <p className="mt-4 text-sm text-(--color-text-muted)">The {from} to {to} rate is unavailable right now.</p>
-                )}
-                <p className="mt-4 max-w-md text-sm text-(--color-text-muted)">
-                  Rates are mid-market figures from the Exchangerates API, refreshed every 30 minutes. They are for
-                  information only, not a quote you can trade at.
-                </p>
-              </div>
-              <div>
-                <PairConverter
-                  from={from}
-                  to={to}
-                  initial={c.rate != null && c.timestamp != null ? { rate: c.rate, timestamp: c.timestamp } : null}
-                />
-              </div>
+        <section className="bg-(--color-brand) text-white">
+          <div className="mx-auto grid max-w-[1400px] items-start gap-10 px-4 pb-12 pt-10 sm:px-6 lg:grid-cols-[1fr_440px] lg:gap-20 lg:pb-16 lg:pt-16">
+            <div className="max-w-xl">
+              <nav aria-label="Breadcrumb" className="text-sm text-white/80">
+                <Link href="/" className="underline-offset-4 hover:underline">
+                  Currency converter
+                </Link>
+                <span aria-hidden="true"> / </span>
+                <span>
+                  {from} to {to}
+                </span>
+              </nav>
+              <h1 className="mt-6 text-5xl font-bold leading-[1.04] tracking-[-0.02em] md:text-6xl">{c.h1}</h1>
+              {c.rate != null && c.asOf ? (
+                <div className="mt-10 border-t border-white/25 pt-6">
+                  <p className="text-3xl font-semibold tabular md:text-4xl">
+                    1 {from} = {fmtRate(c.rate)} {to}
+                  </p>
+                  <p className="mt-2 text-sm text-white/80">
+                    1 {to} = {fmtRate(1 / c.rate)} {from}. Mid-market rate on{" "}
+                    <time dateTime={new Date(c.timestamp! * 1000).toISOString()}>{c.asOf}</time>, refreshed every 30
+                    minutes from the Exchangerates API. It&apos;s for information, not a quote you can trade at.
+                  </p>
+                </div>
+              ) : (
+                <p className="mt-6 text-lg text-white/85">The {from} to {to} rate is unavailable right now.</p>
+              )}
             </div>
-          </section>
+            <div className="relative z-10 text-(--color-text) lg:-mb-40">
+              <PairConverter
+                from={from}
+                to={to}
+                initial={c.rate != null && c.timestamp != null ? { rate: c.rate, timestamp: c.timestamp } : null}
+              />
+            </div>
+          </div>
+        </section>
 
+        <div className="mx-auto max-w-[1400px] space-y-16 px-4 py-14 sm:px-6 lg:pt-52">
           <section className="mx-4 rounded-xl border border-(--color-border) bg-(--color-surface) p-4 sm:mx-6 md:p-6">
             <h2 className="text-lg font-semibold text-(--color-text) md:text-xl">
               {from} to {to} over the last 30 days
             </h2>
             {c.stats && (
               <p className="mb-4 mt-1 text-sm text-(--color-text-muted)">
-                {c.stats.changePct >= 0 ? "Up" : "Down"} {Math.abs(c.stats.changePct).toFixed(2)}% · low {fmtRate(c.stats.low)} ·
-                high {fmtRate(c.stats.high)}
+                {c.stats.changePct >= 0 ? "Up" : "Down"} {Math.abs(c.stats.changePct).toFixed(2)}% over 30 days, between a low of{" "}
+                {fmtRate(c.stats.low)} and a high of {fmtRate(c.stats.high)}.
               </p>
             )}
             <RateLineChart series={c.series} from={from} to={to} />
@@ -110,7 +104,7 @@ export default async function PairPage({ params }: Props) {
           {c.rate != null && <ConversionTables from={from} to={to} rate={c.rate} amounts={QUICK_AMOUNTS} />}
 
           <section className="mx-auto max-w-[1400px] px-4 sm:px-6">
-            <h2 className="text-xl font-semibold text-(--color-text)">Related currency pairs</h2>
+            <h2 className="text-3xl font-bold tracking-[-0.01em] text-(--color-text)">Related currency pairs</h2>
             <ul className="mt-3 grid gap-2 text-sm sm:grid-cols-2 lg:grid-cols-3">
               {[c.reverse, ...c.related].map((p) => (
                 <li key={pairSlug(p.from, p.to)}>
@@ -122,7 +116,7 @@ export default async function PairPage({ params }: Props) {
                       {CURRENCIES[p.from]?.flag} {currencyName(p.from)} to {currencyName(p.to)} {CURRENCIES[p.to]?.flag}
                     </span>
                     <span className="text-(--color-text-muted)">
-                      {p.from}/{p.to} →
+                      {p.from}/{p.to}
                     </span>
                   </Link>
                 </li>
@@ -131,7 +125,7 @@ export default async function PairPage({ params }: Props) {
           </section>
 
           <section id="faq" className="mx-auto max-w-[1400px] px-4 sm:px-6">
-            <h2 className="mb-4 border-b border-(--color-border) pb-3 text-xl font-semibold text-(--color-text)">
+            <h2 className="mb-4 border-b border-(--color-border) pb-3 text-3xl font-bold tracking-[-0.01em] text-(--color-text)">
               {from} to {to}: frequently asked questions
             </h2>
             <div className="mx-auto max-w-3xl divide-y divide-(--color-border) overflow-hidden rounded-xl border border-(--color-border) bg-(--color-surface)">
@@ -156,8 +150,8 @@ export default async function PairPage({ params }: Props) {
 function DeveloperBlock({ c }: { c: IPairContent }) {
   return (
     <section className="mx-auto max-w-[1400px] px-4 sm:px-6">
-      <div className="rounded-xl border border-(--color-brand)/30 bg-(--color-surface) p-5 md:p-6">
-        <h2 className="text-xl font-semibold text-(--color-text)">Get this rate in your app</h2>
+      <div className="rounded-xl bg-(--color-surface-2) p-6 md:p-8">
+        <h2 className="text-3xl font-bold tracking-[-0.01em] text-(--color-text)">Get this rate in your app</h2>
         <p className="mt-2 max-w-3xl text-sm text-(--color-text-muted)">
           The {c.from} to {c.to} rate on this page comes from the Exchangerates API. With a free key, ask for both
           currencies against EUR and divide:

@@ -56,7 +56,7 @@ export const LiveCurrencyCharts: FC<ILiveCurrencyChartsProps> = ({
       <div className="mx-auto max-w-[1400px] px-4 sm:px-6">
         <div className="mb-4 flex items-end justify-between gap-3">
           <div>
-            <h3 className="text-xl font-semibold text-(--color-text)">
+            <h3 className="text-3xl font-bold tracking-[-0.01em] text-(--color-text)">
               More {from} currency charts
             </h3>
             <p className="text-sm text-(--color-text-muted)">
@@ -64,7 +64,7 @@ export const LiveCurrencyCharts: FC<ILiveCurrencyChartsProps> = ({
             </p>
           </div>
           <a href="#charts" className="hidden text-sm text-(--color-text-muted) transition-colors hover:text-(--color-brand) sm:inline">
-            View all ›
+            All currency pairs
           </a>
         </div>
 
@@ -79,7 +79,7 @@ export const LiveCurrencyCharts: FC<ILiveCurrencyChartsProps> = ({
                 href={hasPairPage(from, pair.to) ? pairPath(from, pair.to) : null}
                 onSelect={() => onSelectPair?.(from, pair.to)}
                 active={isActive}
-                className={`group relative flex flex-col gap-3 overflow-hidden rounded-xl border bg-(--color-surface) p-4 text-left transition-all hover:-translate-y-0.5 hover:border-(--color-brand)/30 hover:bg-(--color-surface-2) hover:hover:shadow-(--color-brand)/5 ${
+                className={`group relative flex flex-col gap-3 overflow-hidden rounded-xl border bg-(--color-surface) p-4 text-left transition-colors hover:border-(--color-brand) ${
                   isActive
                     ? "border-(--color-brand) ring-1 ring-(--color-brand)/40"
                     : "border-(--color-border)"

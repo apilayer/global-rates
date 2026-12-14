@@ -54,110 +54,67 @@ export const ConverterWidget: FC<IConverterWidgetProps> = ({
   const decimalPart = rate != null ? (rate - integerPart).toFixed(6).slice(2) : "";
 
   return (
-    <div
-      className={cn(
-        "relative rounded-2xl border border-(--color-border) bg-(--color-surface) p-4 sm:p-5",
-        className
-      )}
-    >
-      {/* Clip the decorative glow without clipping the currency dropdown */}
-      <div className="pointer-events-none absolute inset-0 overflow-hidden rounded-2xl">
-      </div>
+    <div className={cn("relative rounded-xl border border-(--color-border) bg-(--color-surface) p-5 card-lift sm:p-6", className)}>
+      <Field label="You convert" symbol={fromMeta?.symbol} value={amount} onChange={handleAmountChange}>
+        <CurrencyPicker value={from} onChange={onFromChange} label="" />
+      </Field>
 
-      <div className="relative">
-        {/* Amount */}
-        <Field
-          label="Amount"
-          symbol={fromMeta?.symbol}
-          value={amount}
-          onChange={handleAmountChange}
-        >
-          <CurrencyPicker value={from} onChange={onFromChange} label="" />
-        </Field>
-
-        {/* Connector + swap + live rate */}
-        <div className="relative flex items-center gap-3 py-2 pl-4">
-          <span
-            className="absolute left-[27px] top-0 h-full w-px bg-(--color-border)"
-            aria-hidden="true"
-          />
-          <button
-            type="button"
-            onClick={onSwap}
-            aria-label="Swap currencies"
-            className="relative z-10 grid size-7 place-items-center rounded-full border border-(--color-border) bg-(--color-surface-2) text-(--color-text-muted) transition-colors hover:border-(--color-brand) hover:text-(--color-brand)"
-          >
-            <svg className="h-3.5 w-3.5 rotate-90" fill="currentColor" viewBox="0 0 17 17">
-              <path
-                fillRule="evenodd"
-                d="m11.726 1.273 2.387 2.394H.667V5h13.446l-2.386 2.393.94.94 4-4-4-4-.94.94zM.666 12.333l4 4 .94-.94L3.22 13h13.447v-1.333H3.22l2.386-2.394-.94-.94-4 4z"
-                clipRule="evenodd"
-              />
-            </svg>
-          </button>
-          <span className="text-xs font-medium text-(--color-text-muted)">
-            {rate !== null ? (
-              <>
-                1 {from} ={" "}
-                <span className="text-(--color-brand)">
-                  {integerPart}.<span className="text-(--color-text-dim)">{decimalPart}</span>
-                </span>{" "}
-                {to}
-              </>
-            ) : (
-              "Fetching mid-market rate…"
-            )}
-          </span>
-        </div>
-
-        {/* Converted to */}
-        <Field
-          label="Converted to"
-          symbol={toMeta?.symbol}
-          value={loading ? "" : result != null ? result.toFixed(2) : ""}
-          placeholder={loading ? "…" : "—"}
-          readOnly
-        >
-          <CurrencyPicker value={to} onChange={onToChange} label="" />
-        </Field>
-
-        {/* Summary + timestamp */}
-        <div className="mt-4 space-y-1 border-t border-(--color-border) pt-4">
-          {error ? (
-            <p className="text-sm text-(--color-down)">{error}</p>
-          ) : result == null ? (
-            <p className="text-sm text-(--color-text-muted)">{loading ? "Fetching the rate…" : "Enter an amount to convert."}</p>
+      <div className="flex items-center justify-between gap-3 py-3">
+        <p className="text-sm text-(--color-text-muted) tabular">
+          {rate !== null ? (
+            <>
+              1 {from} = <span className="font-semibold text-(--color-text)">{integerPart}.{decimalPart}</span> {to}
+            </>
           ) : (
-            <p className="text-lg font-semibold text-(--color-text)">
-              {formatNumber(Number(amount) || 0, {
-                minimumFractionDigits: 2,
-                maximumFractionDigits: 2,
-              })}{" "}
-              {from} ={" "}
-              {formatNumber(result, {
-                minimumFractionDigits: 2,
-                maximumFractionDigits: 2,
-              })}{" "}
-              {to}
-            </p>
+            "Getting the rate"
           )}
-          <TimestampLine timestamp={timestamp} />
-        </div>
-
-        {/* Rate-checking actions (not a transfer flow) */}
-        <div className="mt-4 flex flex-col gap-2 sm:flex-row">
-          <a
-            href="#charts"
-            className="inline-flex h-11 flex-1 items-center justify-center gap-1.5 rounded-lg bg-(--color-brand) px-6 text-sm font-semibold text-white shadow-(--color-brand)/20 transition-all hover:bg-(--color-brand-hover)"
-          >
-            View rate charts
-            <span aria-hidden="true">→</span>
-          </a>
-          <button className="inline-flex h-11 items-center justify-center rounded-lg border border-(--color-border) bg-(--color-surface-2) px-5 text-sm font-semibold text-(--color-text) transition-colors hover:border-(--color-brand) hover:text-(--color-brand)">
-            Set a rate alert
-          </button>
-        </div>
+        </p>
+        <button
+          type="button"
+          onClick={onSwap}
+          aria-label={`Swap ${from} and ${to}`}
+          className="grid size-10 shrink-0 place-items-center rounded-full border border-(--color-border-strong) bg-(--color-surface) text-(--color-text) transition-colors hover:border-(--color-brand) hover:text-(--color-brand) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--color-brand)"
+        >
+          <svg className="h-4 w-4 rotate-90" fill="currentColor" viewBox="0 0 17 17" aria-hidden="true">
+            <path
+              fillRule="evenodd"
+              d="m11.726 1.273 2.387 2.394H.667V5h13.446l-2.386 2.393.94.94 4-4-4-4-.94.94zM.666 12.333l4 4 .94-.94L3.22 13h13.447v-1.333H3.22l2.386-2.394-.94-.94-4 4z"
+              clipRule="evenodd"
+            />
+          </svg>
+        </button>
       </div>
+
+      <Field
+        label="You get"
+        symbol={toMeta?.symbol}
+        value={loading ? "" : result != null ? result.toFixed(2) : ""}
+        placeholder={loading ? "…" : "—"}
+        readOnly
+      >
+        <CurrencyPicker value={to} onChange={onToChange} label="" />
+      </Field>
+
+      <div className="mt-5 border-t border-(--color-border) pt-4">
+        {error ? (
+          <p className="text-sm text-(--color-down)">{error}</p>
+        ) : result == null ? (
+          <p className="text-sm text-(--color-text-muted)">{loading ? "Getting the rate" : "Enter an amount to convert."}</p>
+        ) : (
+          <p className="text-lg font-semibold text-(--color-text) tabular">
+            {formatNumber(Number(amount) || 0, { minimumFractionDigits: 2, maximumFractionDigits: 2 })} {from} ={" "}
+            {formatNumber(result, { minimumFractionDigits: 2, maximumFractionDigits: 2 })} {to}
+          </p>
+        )}
+        <TimestampLine timestamp={timestamp} />
+      </div>
+
+      <a
+        href="#charts"
+        className="mt-5 flex h-12 w-full items-center justify-center rounded-lg bg-(--color-brand) px-6 text-base font-semibold text-white transition-colors hover:bg-(--color-brand-hover) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--color-brand)"
+      >
+        See how {from} to {to} has moved
+      </a>
     </div>
   );
 };
@@ -182,12 +139,12 @@ function Field({
   children,
 }: IFieldProps) {
   return (
-    <div className="flex items-stretch rounded-xl border border-(--color-border) bg-(--color-bg) transition-all focus-within:border-(--color-brand) focus-within:ring-1 focus-within:ring-(--color-brand)/30">
-      <div className="min-w-0 flex-1 rounded-l-xl px-4 py-3">
-        <span className="block whitespace-nowrap text-[11px] font-semibold uppercase tracking-wider text-(--color-text-muted)">
+    <div className="flex items-stretch rounded-lg border border-(--color-border-strong) bg-(--color-surface) transition-colors focus-within:border-(--color-brand) focus-within:ring-1 focus-within:ring-(--color-brand)">
+      <div className="min-w-0 flex-1 px-4 py-3">
+        <span className="block whitespace-nowrap text-sm font-medium text-(--color-text-muted)">
           {label}
         </span>
-        <div className="mt-1 flex items-center text-2xl font-semibold text-(--color-text)">
+        <div className="mt-0.5 flex items-center text-3xl font-bold tracking-tight text-(--color-text)">
           {symbol && <span className="mr-1 shrink-0">{symbol}</span>}
           <input
             className="w-full min-w-0 border-none bg-transparent p-0 text-(--color-text) tabular placeholder:text-(--color-text-dim) focus:outline-none"
@@ -202,7 +159,7 @@ function Field({
           />
         </div>
       </div>
-      <div className="flex items-center rounded-r-xl border-l border-(--color-border) bg-(--color-surface-2) px-3">
+      <div className="flex items-center border-l border-(--color-border) px-3">
         {children}
       </div>
     </div>
@@ -211,8 +168,8 @@ function Field({
 
 function TimestampLine({ timestamp }: { timestamp: number | null }) {
   return (
-    <p className="text-xs text-(--color-text-muted)">
-      {timestamp ? `Mid-market rate as of ${formatTimestamp(timestamp)}` : "Mid-market rate"}
+    <p className="mt-1 text-xs text-(--color-text-muted)">
+      {timestamp ? `Mid-market rate on ${formatTimestamp(timestamp)}` : "Mid-market rate"}
     </p>
   );
 }

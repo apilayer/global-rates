@@ -1,20 +1,17 @@
 import type { Metadata, Viewport } from "next";
-import { Open_Sans, Source_Code_Pro } from "next/font/google";
+import { Instrument_Sans, Source_Code_Pro } from "next/font/google";
 import { SITE, SITE_URL } from "@/lib/site";
 import "./globals.css";
 
 /**
- * Open Sans throughout, Source Code Pro for figures and raw data, matching the
- * other APILayer devtools. Weight 600 is the heading weight.
- *
- * The CSS variables are deliberately not named --font-sans / --font-mono:
- * those are Tailwind's own theme tokens, and pointing one at itself silently
- * breaks the family.
+ * Instrument Sans for the interface and headings (tabular figures for rates), Source Code Pro for API
+ * snippets. The CSS variables are deliberately not named --font-sans / --font-mono: those are Tailwind's
+ * own theme tokens, and pointing one at itself silently breaks the family.
  */
-const openSans = Open_Sans({
-  variable: "--font-open-sans",
+const uiSans = Instrument_Sans({
+  variable: "--font-ui",
   subsets: ["latin"],
-  weight: ["400", "600", "700"],
+  weight: ["400", "500", "600", "700"],
   display: "swap",
 });
 
@@ -75,7 +72,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#fafafa",
+  themeColor: "#ffffff",
   colorScheme: "light",
 };
 
@@ -87,7 +84,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${openSans.variable} ${sourceCodePro.variable} h-full antialiased`}
+      className={`${uiSans.variable} ${sourceCodePro.variable} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col bg-(--color-bg) text-(--color-text) antialiased">
         {children}
