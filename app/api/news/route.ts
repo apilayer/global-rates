@@ -132,10 +132,6 @@ export async function GET(request: NextRequest) {
     }
   }
 
-  // On error/empty: serve the last good data if we have any, else report.
-  if (cached) {
-    return NextResponse.json({ articles: cached.articles, keyword: cacheKey, stale: true });
-  }
   return NextResponse.json(
     { articles: [], keyword: cacheKey, error: lastError ?? undefined },
     lastError ? { status: 502 } : undefined

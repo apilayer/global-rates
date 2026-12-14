@@ -18,7 +18,7 @@ export function StructuredData() {
         offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
         publisher: { "@id": `${SITE.origin}/#org` },
         featureList: [
-          "Convert between 170+ world currencies at live rates",
+          "Convert between 170+ world currencies at mid-market rates",
           "Historical exchange rate charts",
           "Currency fluctuation over a date range",
           "Side-by-side comparison of money transfer payouts",
@@ -54,7 +54,7 @@ export function StructuredData() {
         "@id": `${SITE_URL}/#howto`,
         name: "How to convert one currency into another",
         description:
-          "Convert an amount between two currencies at the live mid-market rate.",
+          "Convert an amount between two currencies at the latest mid-market rate.",
         totalTime: "PT10S",
         step: [
           {

@@ -2,6 +2,7 @@
 
 import { FC } from "react";
 import { ApiLayerLogo } from "@/components/ui/ApiLayerLogo";
+import { signupUrl } from "@/lib/site";
 
 /** Inline product wordmark for the Exchange Rates Data API, in white. */
 function ExchangeRatesApiWordmark() {
@@ -31,7 +32,7 @@ export const ApiBanner: FC = () => {
     <section className="w-full">
       <div className="mx-auto max-w-[1400px] px-4 sm:px-6">
         <a
-          href="http://exchangeratesapi.io/"
+          href={signupUrl("banner")}
           target="_blank"
           rel="noopener noreferrer"
           className="group relative block w-full select-none overflow-hidden rounded-xl border border-(--color-brand)/30 transition hover:border-(--color-brand)/70"
@@ -66,10 +67,10 @@ export const ApiBanner: FC = () => {
                 <ApiLayerLogo size={16} invert />
               </div>
               <p className="text-[10px] font-bold uppercase tracking-widest text-[#6AA0FF]">
-                Real-time &amp; historical FX rates API
+                Current &amp; historical FX rates API
               </p>
               <h3 className="max-w-xl text-xl font-extrabold leading-tight tracking-tight text-white sm:text-2xl">
-                Live &amp; historical exchange rates,
+                Today&apos;s &amp; historical exchange rates,
                 <br className="hidden sm:block" /> straight from the source.
               </h3>
               <p className="max-w-md font-sans text-xs text-white/60">

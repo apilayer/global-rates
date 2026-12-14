@@ -2,6 +2,7 @@
 
 import { FC } from "react";
 import Link from "next/link";
+import { signupUrl } from "@/lib/site";
 import { ApiLayerLogo } from "@/components/ui/ApiLayerLogo";
 
 const navItems: { label: string; href: string; external?: boolean }[] = [
@@ -98,7 +99,7 @@ export const Header: FC = () => {
           </button>
 
           <a
-            href="http://exchangeratesapi.io/"
+            href={signupUrl("header")}
             target="_blank"
             rel="noopener noreferrer"
             className="hidden rounded-md bg-(--color-brand) px-3 py-1.5 text-sm font-semibold text-white transition-colors hover:bg-(--color-brand-hover) sm:inline-block"

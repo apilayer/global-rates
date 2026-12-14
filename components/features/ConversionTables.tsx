@@ -10,6 +10,8 @@ interface IConversionTablesProps {
   rate: number;
   /** Load a chosen amount (in the "from" currency) into the converter. */
   onSelectAmount?: (amount: number) => void;
+  /** Amounts to list; defaults to the full set. */
+  amounts?: number[];
 }
 
 export const ConversionTables: FC<IConversionTablesProps> = ({
@@ -17,6 +19,7 @@ export const ConversionTables: FC<IConversionTablesProps> = ({
   to,
   rate,
   onSelectAmount,
+  amounts = CONVERTER_TABLE_AMOUNTS,
 }) => {
   const fromMeta = CURRENCIES[from];
   const toMeta = CURRENCIES[to];
@@ -40,7 +43,7 @@ export const ConversionTables: FC<IConversionTablesProps> = ({
             fromName={fromMeta?.name ?? from}
             toName={toMeta?.name ?? to}
             rate={rate}
-            amounts={CONVERTER_TABLE_AMOUNTS}
+            amounts={amounts}
             onSelectAmount={onSelectAmount}
           />
           <TableBlock
@@ -49,7 +52,7 @@ export const ConversionTables: FC<IConversionTablesProps> = ({
             fromName={toMeta?.name ?? to}
             toName={fromMeta?.name ?? from}
             rate={1 / rate}
-            amounts={CONVERTER_TABLE_AMOUNTS}
+            amounts={amounts}
           />
         </div>
       </div>

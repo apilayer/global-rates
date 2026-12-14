@@ -3,11 +3,18 @@
 import { FC, useEffect, useMemo, useState } from "react";
 import { formatNumber } from "@/lib/utils";
 import { BASE_PATH } from "@/lib/basePath";
+import Link from "next/link";
+import { formatTimestamp } from "@/lib/format-time";
+import { hasPairPage, pairPath } from "@/lib/pairs";
 
 interface IChartSectionProps {
   from: string;
   to: string;
-  rate: number;
+  rate: number | null;
+  /** Unix seconds when the provider published `rate`. */
+  timestamp: number | null;
+  /** Server-rendered 12-month candles for the starting pair. */
+  initialCandles?: { pair: string; candles: ICandle[] } | null;
 }
 
 interface ICandle {
@@ -17,57 +24,7 @@ interface ICandle {
   close: number;
 }
 
-// Small deterministic PRNG so the candles are stable across renders and unique
-// per currency pair (seeded from the pair), anchored to the live rate.
-function seedFrom(str: string): number {
-  let h = 2166136261;
-  for (let i = 0; i < str.length; i++) {
-    h = Math.imul(h ^ str.charCodeAt(i), 16777619);
-  }
-  return h >>> 0;
-}
-
-function mulberry32(seed: number): () => number {
-  let a = seed;
-  return () => {
-    a |= 0;
-    a = (a + 0x6d2b79f5) | 0;
-    let t = Math.imul(a ^ (a >>> 15), 1 | a);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
-
-function generateCandles(rate: number, seedStr: string, count: number): ICandle[] {
-  const rnd = mulberry32(seedFrom(seedStr));
-  const vol = 0.028;
-  const closes: number[] = [];
-  let v = 1;
-  for (let i = 0; i < count; i++) {
-    v = v * (1 + (rnd() - 0.47) * vol); // gentle upward drift
-    closes.push(v);
-  }
-  const candles: ICandle[] = [];
-  let prevClose = closes[0] * (1 - (rnd() - 0.5) * vol);
-  for (let i = 0; i < count; i++) {
-    const open = prevClose;
-    const close = closes[i];
-    const high = Math.max(open, close) * (1 + rnd() * vol * 0.7);
-    const low = Math.min(open, close) * (1 - rnd() * vol * 0.7);
-    candles.push({ open, high, low, close });
-    prevClose = close;
-  }
-  // Anchor the last close to the current live rate.
-  const factor = rate / candles[count - 1].close || 1;
-  return candles.map((c) => ({
-    open: c.open * factor,
-    high: c.high * factor,
-    low: c.low * factor,
-    close: c.close * factor,
-  }));
-}
-
-export const ChartSection: FC<IChartSectionProps> = ({ from, to, rate }) => {
+export const ChartSection: FC<IChartSectionProps> = ({ from, to, rate, timestamp, initialCandles }) => {
   return (
     <section className="w-full">
       <div className="mx-auto max-w-[1400px] px-4 sm:px-6">
@@ -78,42 +35,43 @@ export const ChartSection: FC<IChartSectionProps> = ({ from, to, rate }) => {
                 {from} to {to} chart
               </h3>
               <p className="text-sm text-(--color-text-muted)">
-                12 months of real-time, mid-market rates.
+                12 months of daily mid-market rates.
               </p>
             </div>
             <div className="flex items-center gap-2">
               <button className="rounded-md bg-(--color-brand) px-3 py-1.5 text-xs font-semibold text-white shadow-(--color-brand)/20 transition-colors hover:bg-(--color-brand-hover)">
                 Track rate
               </button>
-              <a
-                href="#"
-                className="rounded-md border border-(--color-border) bg-(--color-surface-2) px-3 py-1.5 text-xs font-semibold text-(--color-text) transition-colors hover:bg-(--color-surface-3) hover:text-(--color-brand)"
-              >
-                View full chart
-              </a>
+              {hasPairPage(from, to) && (
+                <Link
+                  href={pairPath(from, to)}
+                  className="rounded-md border border-(--color-border) bg-(--color-surface-2) px-3 py-1.5 text-xs font-semibold text-(--color-text) transition-colors hover:bg-(--color-surface-3) hover:text-(--color-brand)"
+                >
+                  {from} to {to} page
+                </Link>
+              )}
             </div>
           </div>
 
           <div className="mb-4 flex flex-wrap items-center gap-2 md:gap-3">
-            <span className="relative flex h-2 w-2">
-              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-(--color-up) opacity-75" />
-              <span className="relative inline-flex h-2 w-2 rounded-full live-sheen" />
-            </span>
-            <p className="text-lg font-semibold text-(--color-text) md:text-2xl">
-              1 {from} = {formatNumber(rate, { minimumFractionDigits: 4, maximumFractionDigits: 4 })} {to}
-            </p>
-            <ChartTimestamp />
+            {rate != null && (
+              <p className="text-lg font-semibold text-(--color-text) md:text-2xl">
+                1 {from} = {formatNumber(rate, { minimumFractionDigits: 4, maximumFractionDigits: 4 })} {to}
+              </p>
+            )}
+            {timestamp && (
+              <p className="text-sm text-(--color-text-muted)">As of {formatTimestamp(timestamp)}</p>
+            )}
           </div>
 
           {/* Candlestick chart */}
-          <CandlestickChart from={from} to={to} rate={rate} />
+          <CandlestickChart from={from} to={to} initial={initialCandles?.pair === `${from}-${to}` ? initialCandles.candles : null} timestamp={timestamp} />
         </div>
       </div>
     </section>
   );
 };
 
-const CANDLE_COUNT = 30;
 const VW = 800;
 const VH = 260;
 const PAD_TOP = 14;
@@ -122,40 +80,38 @@ const PAD_BOTTOM = 14;
 function CandlestickChart({
   from,
   to,
-  rate,
+  initial,
+  timestamp,
 }: {
   from: string;
   to: string;
-  rate: number;
+  initial: ICandle[] | null;
+  timestamp: number | null;
 }) {
-  // Real OHLC candles from the Exchange Rates Data API timeseries endpoint.
-  // Falls back to generated candles (anchored to the live rate) while loading
-  // or if the request fails, so the chart is never empty.
-  const fallback = useMemo(
-    () => generateCandles(rate, `${from}${to}`, CANDLE_COUNT),
-    [rate, from, to]
-  );
-  const [live, setLive] = useState<ICandle[] | null>(null);
+  // Real OHLC candles from the Exchange Rates Data API timeseries endpoint: the server renders the
+  // starting pair, and other pairs are fetched when picked. No made-up candles while loading.
+  const [fetched, setFetched] = useState<{ pair: string; candles: ICandle[] } | null>(null);
+  const pair = `${from}-${to}`;
 
   useEffect(() => {
+    if (initial) return;
     let active = true;
-    setLive(null);
     fetch(`${BASE_PATH}/api/timeseries?base=${encodeURIComponent(from)}&to=${encodeURIComponent(to)}`)
       .then((r) => r.json())
       .then((d: { candles?: ICandle[] }) => {
         if (active && Array.isArray(d.candles) && d.candles.length > 0) {
-          setLive(d.candles);
+          setFetched({ pair, candles: d.candles });
         }
       })
       .catch(() => {
-        /* keep fallback */
+        /* the chart shows its "unavailable" state */
       });
     return () => {
       active = false;
     };
-  }, [from, to]);
+  }, [from, to, pair, initial]);
 
-  const candles = live ?? fallback;
+  const candles = initial ?? (fetched?.pair === pair ? fetched.candles : []);
 
   const { min, max } = useMemo(() => {
     let lo = Infinity;
@@ -178,6 +134,14 @@ function CandlestickChart({
     const lines = 4;
     return Array.from({ length: lines + 1 }, (_, i) => min + ((max - min) * i) / lines);
   }, [min, max]);
+
+  if (candles.length === 0) {
+    return (
+      <div className="grid h-[260px] w-full place-items-center rounded-xl border border-(--color-border) bg-(--color-bg) text-sm text-(--color-text-muted) md:h-[360px]">
+        {fetched === null ? "Loading chart…" : "Chart data is unavailable right now."}
+      </div>
+    );
+  }
 
   return (
     <div className="relative w-full overflow-hidden rounded-xl border border-(--color-border) bg-(--color-bg) p-4">
@@ -243,61 +207,25 @@ function CandlestickChart({
       </div>
 
       {/* month labels */}
-      <MonthLabels />
+      <MonthLabels timestamp={timestamp} />
     </div>
   );
 }
 
-function MonthLabels() {
-  const [labels, setLabels] = useState<string[]>([]);
-
-  useEffect(() => {
-    const now = new Date();
-    const out: string[] = [];
-    for (let i = 5; i >= 0; i--) {
-      const d = new Date(now.getFullYear(), now.getMonth() - i * 2, 1);
-      out.push(
-        d.toLocaleDateString("en-US", { month: "short", year: "numeric" })
-      );
-    }
-    setLabels(out);
-  }, []);
-
+/** Six labels across the 12 months that end at the rate's timestamp (no clock reads, so SSR matches). */
+function MonthLabels({ timestamp }: { timestamp: number | null }) {
+  if (!timestamp) return null;
+  const end = new Date(timestamp * 1000);
+  const labels: string[] = [];
+  for (let i = 5; i >= 0; i--) {
+    const d = new Date(Date.UTC(end.getUTCFullYear(), end.getUTCMonth() - i * 2, 1));
+    labels.push(d.toLocaleDateString("en-US", { month: "short", year: "numeric", timeZone: "UTC" }));
+  }
   return (
     <div className="mr-16 mt-2 flex justify-between text-[11px] text-(--color-text-muted)">
-      {(labels.length ? labels : ["", "", "", "", "", ""]).map((l, i) => (
-        <span key={i}>{l}</span>
+      {labels.map((l) => (
+        <span key={l}>{l}</span>
       ))}
     </div>
   );
-}
-
-function ChartTimestamp() {
-  const [timestamp, setTimestamp] = useState<string>("");
-
-  useEffect(() => {
-    const timeout = setTimeout(() => {
-      setTimestamp(
-        `${new Date().toLocaleDateString("en-US", {
-          month: "short",
-          day: "numeric",
-          year: "numeric",
-        })} at ${new Date().toLocaleTimeString([], {
-          hour: "2-digit",
-          minute: "2-digit",
-        })} UTC`
-      );
-    }, 0);
-    return () => clearTimeout(timeout);
-  }, []);
-
-  if (!timestamp) {
-    return (
-      <p className="text-sm text-(--color-text-muted)">
-        Loading timestamp…
-      </p>
-    );
-  }
-
-  return <p className="text-sm text-(--color-text-muted)">{timestamp}</p>;
 }

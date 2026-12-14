@@ -51,9 +51,7 @@ export async function GET(request: NextRequest) {
     const res = await fetch(endpoint, { cache: "no-store" });
     const data = (await res.json()) as IpstackResponse;
 
-    // Rate-limited or errored → serve last good result if we have one.
     if (data.error || !data.country_code) {
-      if (cached) return NextResponse.json(cached.body);
       return NextResponse.json({
         currency: null,
         reason: data.error?.info ? "rate-limited" : "lookup-failed",
@@ -74,7 +72,6 @@ export async function GET(request: NextRequest) {
     cache.set(target, { at: Date.now(), body });
     return NextResponse.json(body);
   } catch {
-    if (cached) return NextResponse.json(cached.body);
     return NextResponse.json({ currency: null, reason: "unreachable" });
   }
 }

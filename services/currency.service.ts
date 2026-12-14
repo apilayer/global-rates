@@ -1,3 +1,4 @@
+import { BASE_PATH } from "@/lib/basePath";
 import {
   IConvertResult,
   IApiError,
@@ -5,7 +6,8 @@ import {
 } from "@/interfaces/currency.interface";
 
 class CurrencyService {
-  private readonly basePath = "/api";
+  // The app is served under a sub-path, so API calls must carry it too.
+  private readonly basePath = `${BASE_PATH}/api`;
 
   async convert(
     from: string,

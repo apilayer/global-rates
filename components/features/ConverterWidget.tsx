@@ -1,6 +1,7 @@
 "use client";
 
-import { FC, useEffect, useState } from "react";
+import { FC, useEffect } from "react";
+import { formatTimestamp } from "@/lib/format-time";
 import { cn, formatNumber } from "@/lib/utils";
 import { CURRENCIES } from "@/lib/constants";
 import { useCurrencyConverter } from "@/hooks/useCurrencyConverter";
@@ -14,7 +15,9 @@ interface IConverterWidgetProps {
   onFromChange: (code: string) => void;
   onToChange: (code: string) => void;
   onSwap: () => void;
-  onRate?: (rate: number | null) => void;
+  onRate?: (rate: number | null, timestamp: number | null) => void;
+  /** Server-rendered rate for the starting pair. */
+  initial?: { rate: number; timestamp: number } | null;
   className?: string;
 }
 
@@ -27,17 +30,18 @@ export const ConverterWidget: FC<IConverterWidgetProps> = ({
   onToChange,
   onSwap,
   onRate,
+  initial,
   className,
 }) => {
-  const { result, rate, loading, error } = useCurrencyConverter(from, to, amount);
+  const { result, rate, loading, error, timestamp } = useCurrencyConverter(from, to, amount, initial);
 
   const fromMeta = CURRENCIES[from];
   const toMeta = CURRENCIES[to];
 
   // Bubble the live rate up so the page (hero meta, tables, chart) can reuse it.
   useEffect(() => {
-    if (onRate && rate != null) onRate(rate);
-  }, [rate, onRate]);
+    if (onRate && rate != null) onRate(rate, timestamp);
+  }, [rate, timestamp, onRate]);
 
   const handleAmountChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const val = e.target.value;
@@ -46,9 +50,8 @@ export const ConverterWidget: FC<IConverterWidgetProps> = ({
     }
   };
 
-  const displayRate = rate ?? 0;
-  const integerPart = Math.floor(displayRate);
-  const decimalPart = (displayRate - integerPart).toFixed(6).slice(2);
+  const integerPart = rate != null ? Math.floor(rate) : 0;
+  const decimalPart = rate != null ? (rate - integerPart).toFixed(6).slice(2) : "";
 
   return (
     <div
@@ -112,7 +115,7 @@ export const ConverterWidget: FC<IConverterWidgetProps> = ({
           label="Converted to"
           symbol={toMeta?.symbol}
           value={loading ? "" : result != null ? result.toFixed(2) : ""}
-          placeholder={loading ? "…" : "0.00"}
+          placeholder={loading ? "…" : "—"}
           readOnly
         >
           <CurrencyPicker value={to} onChange={onToChange} label="" />
@@ -122,6 +125,8 @@ export const ConverterWidget: FC<IConverterWidgetProps> = ({
         <div className="mt-4 space-y-1 border-t border-(--color-border) pt-4">
           {error ? (
             <p className="text-sm text-(--color-down)">{error}</p>
+          ) : result == null ? (
+            <p className="text-sm text-(--color-text-muted)">{loading ? "Fetching the rate…" : "Enter an amount to convert."}</p>
           ) : (
             <p className="text-lg font-semibold text-(--color-text)">
               {formatNumber(Number(amount) || 0, {
@@ -129,14 +134,14 @@ export const ConverterWidget: FC<IConverterWidgetProps> = ({
                 maximumFractionDigits: 2,
               })}{" "}
               {from} ={" "}
-              {formatNumber(result ?? 0, {
+              {formatNumber(result, {
                 minimumFractionDigits: 2,
                 maximumFractionDigits: 2,
               })}{" "}
               {to}
             </p>
           )}
-          <TimestampLine />
+          <TimestampLine timestamp={timestamp} />
         </div>
 
         {/* Rate-checking actions (not a transfer flow) */}
@@ -204,21 +209,10 @@ function Field({
   );
 }
 
-function TimestampLine() {
-  const [time, setTime] = useState<string>("");
-
-  useEffect(() => {
-    const timeout = setTimeout(() => {
-      setTime(
-        new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
-      );
-    }, 0);
-    return () => clearTimeout(timeout);
-  }, []);
-
+function TimestampLine({ timestamp }: { timestamp: number | null }) {
   return (
     <p className="text-xs text-(--color-text-muted)">
-      {time ? `Mid-market rate at ${time} UTC` : "Mid-market rate loading…"}
+      {timestamp ? `Mid-market rate as of ${formatTimestamp(timestamp)}` : "Mid-market rate"}
     </p>
   );
 }

@@ -1,7 +1,8 @@
 "use client";
 
 import { FC } from "react";
-import { BASE_PATH } from "@/lib/basePath";
+import Link from "next/link";
+import { signupUrl } from "@/lib/site";
 
 export const Footer: FC = () => {
   return (
@@ -12,36 +13,36 @@ export const Footer: FC = () => {
           <div>
             <p className="mb-4 text-sm font-semibold text-(--color-text)">Rates</p>
             <ul className="flex flex-col gap-2 text-xs text-(--color-text-muted)">
-              <li><a href="#" className="transition-colors hover:text-(--color-brand)">Live Exchange Rates</a></li>
-              <li><a href="#" className="transition-colors hover:text-(--color-brand)">Popular Currency Pairs</a></li>
-              <li><a href="#" className="transition-colors hover:text-(--color-brand)">Historical Rates</a></li>
+              <li><Link href="/" className="transition-colors hover:text-(--color-brand)">Exchange Rates</Link></li>
+              <li><Link href="/usd-to-eur" className="transition-colors hover:text-(--color-brand)">USD to EUR</Link></li>
+              <li><Link href="/eur-to-usd" className="transition-colors hover:text-(--color-brand)">EUR to USD</Link></li>
+              <li><Link href="/gbp-to-usd" className="transition-colors hover:text-(--color-brand)">GBP to USD</Link></li>
+              <li><Link href="/#charts" className="transition-colors hover:text-(--color-brand)">Historical Rates</Link></li>
               <li><a href="#news" className="transition-colors hover:text-(--color-brand)">Market News</a></li>
             </ul>
           </div>
           <div>
             <p className="mb-4 text-sm font-semibold text-(--color-text)">Tools</p>
             <ul className="flex flex-col gap-2 text-xs text-(--color-text-muted)">
-              <li><a href="/#converter" className="transition-colors hover:text-(--color-brand)">Currency Converter</a></li>
-              <li><a href="/#charts" className="transition-colors hover:text-(--color-brand)">Currency Charts</a></li>
-              <li><a href={`${BASE_PATH}/compare`} className="transition-colors hover:text-(--color-brand)">Rate Comparison</a></li>
-              <li><a href="/#faq" className="transition-colors hover:text-(--color-brand)">FAQ</a></li>
+              <li><Link href="/#converter" className="transition-colors hover:text-(--color-brand)">Currency Converter</Link></li>
+              <li><Link href="/#charts" className="transition-colors hover:text-(--color-brand)">Currency Charts</Link></li>
+              <li><Link href="/compare" className="transition-colors hover:text-(--color-brand)">Rate Comparison</Link></li>
+              <li><Link href="/#faq" className="transition-colors hover:text-(--color-brand)">FAQ</Link></li>
             </ul>
           </div>
           <div>
             <p className="mb-4 text-sm font-semibold text-(--color-text)">Company</p>
             <ul className="flex flex-col gap-2 text-xs text-(--color-text-muted)">
-              <li><a href="#" className="transition-colors hover:text-(--color-brand)">About Us</a></li>
-              <li><a href="#" className="transition-colors hover:text-(--color-brand)">Careers</a></li>
-              <li><a href="#" className="transition-colors hover:text-(--color-brand)">Help Center</a></li>
-              <li><a href="#" className="transition-colors hover:text-(--color-brand)">Legal</a></li>
+              <li><a href="https://apilayer.com/contact-us/" target="_blank" rel="noopener noreferrer" className="transition-colors hover:text-(--color-brand)">Help Center</a></li>
+              <li><a href="https://www.ideracorp.com/legal/APILayer" target="_blank" rel="noopener noreferrer" className="transition-colors hover:text-(--color-brand)">Legal</a></li>
             </ul>
           </div>
           <div>
             <p className="mb-4 text-sm font-semibold text-(--color-text)">API</p>
             <ul className="flex flex-col gap-2 text-xs text-(--color-text-muted)">
-              <li><a href="https://apilayer.com/marketplace/exchangerates_data-api" target="_blank" rel="noopener noreferrer" className="transition-colors hover:text-(--color-brand)">Exchange Rates Data API</a></li>
-              <li><a href="https://apilayer.com/marketplace/exchangerates_data-api" target="_blank" rel="noopener noreferrer" className="transition-colors hover:text-(--color-brand)">API Documentation</a></li>
-              <li><a href="https://apilayer.com/marketplace/exchangerates_data-api" target="_blank" rel="noopener noreferrer" className="transition-colors hover:text-(--color-brand)">Get a free API key</a></li>
+              <li><a href="https://apilayer.com/products/exchangerate/" target="_blank" rel="noopener noreferrer" className="transition-colors hover:text-(--color-brand)">Exchange Rate API</a></li>
+              <li><a href="https://docs.apilayer.com/apilayer/docs/exchange-rate-api" target="_blank" rel="noopener noreferrer" className="transition-colors hover:text-(--color-brand)">API Documentation</a></li>
+              <li><a href={signupUrl("footer")} target="_blank" rel="noopener noreferrer" className="transition-colors hover:text-(--color-brand)">Get a free API key</a></li>
             </ul>
           </div>
         </div>

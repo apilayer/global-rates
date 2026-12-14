@@ -15,13 +15,13 @@ export const FAQ_DATA: IFaqItem[] = [
     id: "faq-1",
     question: "What is GlobalRates?",
     answer:
-      "GlobalRates is a free currency converter and exchange rate tool that converts an amount from one currency into another and shows how that rate has moved over time. It supports live conversion, historical rate charts, currency fluctuation, and side-by-side comparison of what money transfer providers actually pay out. GlobalRates is powered by Exchangerates API.",
+      "GlobalRates is a free currency converter and exchange rate tool that converts an amount from one currency into another and shows how that rate has moved over time. It supports currency conversion, historical rate charts, currency fluctuation, and side-by-side comparison of what money transfer providers actually pay out. GlobalRates is powered by Exchangerates API.",
   },
   {
     id: "faq-2",
     question: "What is the data source for GlobalRates?",
     answer:
-      "GlobalRates is powered by Exchangerates API, a foreign exchange rate API from APILayer. Exchangerates API provides the live rates, currency conversion, historical time-series, and fluctuation data used throughout the tool. Two APILayer services support the experience around it: ipstack detects your country so your home currency is selected automatically, and Mediastack supplies the currency news shown for each pair.",
+      "GlobalRates is powered by Exchangerates API, a foreign exchange rate API from APILayer. Exchangerates API provides the exchange rates, currency conversion, historical time-series, and fluctuation data used throughout the tool. Two APILayer services support the experience around it: ipstack detects your country so your home currency is selected automatically, and Mediastack supplies the currency news shown for each pair.",
   },
   {
     id: "faq-3",
@@ -45,13 +45,13 @@ export const FAQ_DATA: IFaqItem[] = [
     id: "faq-6",
     question: "What is Exchangerates API?",
     answer:
-      "Exchangerates API is a real-time and historical foreign exchange rate API that lets developers retrieve live rates, convert between currencies, and pull historical FX data. It covers currencies worldwide and supports current rates, currency conversion, time-series data, fluctuation data, and a full list of supported currency symbols.",
+      "Exchangerates API is a current and historical foreign exchange rate API that lets developers retrieve the latest rates, convert between currencies, and pull historical FX data. It covers currencies worldwide and supports current rates, currency conversion, time-series data, fluctuation data, and a full list of supported currency symbols.",
   },
   {
     id: "faq-7",
     question: "How can I use Exchangerates API for currency conversion?",
     answer:
-      "Send a source currency, a target currency, and an amount to the Exchangerates API convert endpoint to receive the converted value along with the rate used. For live rates without conversion, request the latest endpoint with a base currency. For historical analysis, request a date range from the time-series or fluctuation endpoints. Exchangerates API returns structured JSON that can be integrated into websites, mobile apps, and backend services.",
+      "Send a source currency, a target currency, and an amount to the Exchangerates API convert endpoint to receive the converted value along with the rate used. For the latest rates without conversion, request the latest endpoint with a base currency. For historical analysis, request a date range from the time-series or fluctuation endpoints. Exchangerates API returns structured JSON that can be integrated into websites, mobile apps, and backend services.",
   },
   {
     id: "faq-8",

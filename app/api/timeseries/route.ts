@@ -97,8 +97,6 @@ export async function GET(request: NextRequest) {
     }
     return NextResponse.json({ candles });
   } catch {
-    // Serve stale if we have it, else signal failure.
-    if (cached) return NextResponse.json({ candles: cached.candles, stale: true });
     return NextResponse.json({ candles: [], error: "unreachable" }, { status: 502 });
   }
 }

@@ -9,6 +9,8 @@ interface IUseCurrencyConverterReturn {
   rate: number | null;
   loading: boolean;
   error: string | null;
+  /** Unix seconds when the provider published the rate in use. */
+  timestamp: number | null;
 }
 
 /**
@@ -19,10 +21,16 @@ interface IUseCurrencyConverterReturn {
 export function useCurrencyConverter(
   from: string,
   to: string,
-  amount: string
+  amount: string,
+  /** The server-rendered rate for the starting pair, so the first paint shows real numbers. */
+  initial?: { rate: number; timestamp: number } | null
 ): IUseCurrencyConverterReturn {
-  const [result, setResult] = useState<number | null>(null);
-  const [rate, setRate] = useState<number | null>(null);
+  const initialAmount = Number(amount);
+  const [result, setResult] = useState<number | null>(
+    initial && initialAmount > 0 ? initialAmount * initial.rate : null
+  );
+  const [rate, setRate] = useState<number | null>(initial?.rate ?? null);
+  const [timestamp, setTimestamp] = useState<number | null>(initial?.timestamp ?? null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const abortControllerRef = useRef<AbortController | null>(null);
@@ -54,10 +62,14 @@ export function useCurrencyConverter(
       );
       setResult(data.result);
       setRate(data.info.rate);
+      setTimestamp(data.info.timestamp);
     } catch (err) {
       if (err instanceof DOMException && err.name === "AbortError") {
         return;
       }
+      setResult(null);
+      setRate(null);
+      setTimestamp(null);
       setError(err instanceof Error ? err.message : "An error occurred");
     } finally {
       setLoading(false);
@@ -77,5 +89,5 @@ export function useCurrencyConverter(
     };
   }, []);
 
-  return { result, rate, loading, error };
+  return { result, rate, loading, error, timestamp };
 }

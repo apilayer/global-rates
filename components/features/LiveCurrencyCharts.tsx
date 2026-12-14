@@ -3,17 +3,22 @@
 import { FC, useEffect, useState } from "react";
 import { CURRENCIES, POPULAR_PAIRS } from "@/lib/constants";
 import { formatNumber } from "@/lib/utils";
+import Link from "next/link";
 import { BASE_PATH } from "@/lib/basePath";
+import { hasPairPage, pairPath } from "@/lib/pairs";
 
 interface ILiveCurrencyChartsProps {
   from: string;
   activeTo?: string;
   onSelectPair?: (from: string, to: string) => void;
+  /** Server-rendered card data for `from`. */
+  initial?: Record<string, IFluctuation>;
 }
 
-interface IFluctuation {
+export interface IFluctuation {
   rate: number;
-  changePct: number;
+  /** Weekly move from the API; null when the API had no figure for this pair. */
+  changePct: number | null;
   up: boolean;
 }
 
@@ -21,18 +26,21 @@ export const LiveCurrencyCharts: FC<ILiveCurrencyChartsProps> = ({
   from,
   activeTo,
   onSelectPair,
+  initial,
 }) => {
   const pairs = POPULAR_PAIRS.filter((p) => p.to !== from);
-  const [data, setData] = useState<Record<string, IFluctuation>>({});
+  const [fetched, setFetched] = useState<{ from: string; rates: Record<string, IFluctuation> } | null>(null);
+  const data = initial ?? (fetched?.from === from ? fetched.rates : {});
 
   // Real mid-market rates + weekly moves from the fluctuation endpoint.
   useEffect(() => {
+    if (initial) return;
     let active = true;
     const symbols = pairs.map((p) => p.to).join(",");
     fetch(`${BASE_PATH}/api/fluctuation?base=${encodeURIComponent(from)}&symbols=${encodeURIComponent(symbols)}`)
       .then((r) => r.json())
       .then((d: { rates?: Record<string, IFluctuation> }) => {
-        if (active && d.rates) setData(d.rates);
+        if (active && d.rates) setFetched({ from, rates: d.rates });
       })
       .catch(() => {
         /* leave cards in their loading state */
@@ -41,7 +49,7 @@ export const LiveCurrencyCharts: FC<ILiveCurrencyChartsProps> = ({
       active = false;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [from]);
+  }, [from, initial]);
 
   return (
     <section className="w-full">
@@ -49,7 +57,7 @@ export const LiveCurrencyCharts: FC<ILiveCurrencyChartsProps> = ({
         <div className="mb-4 flex items-end justify-between gap-3">
           <div>
             <h3 className="text-xl font-semibold text-(--color-text)">
-              More live {from} currency charts
+              More {from} currency charts
             </h3>
             <p className="text-sm text-(--color-text-muted)">
               Mid-market rates and weekly moves for popular currency pairs.
@@ -66,11 +74,11 @@ export const LiveCurrencyCharts: FC<ILiveCurrencyChartsProps> = ({
             const entry = data[pair.to];
             const isActive = activeTo === pair.to;
             return (
-              <button
+              <PairCard
                 key={pair.to}
-                type="button"
-                onClick={() => onSelectPair?.(from, pair.to)}
-                aria-pressed={isActive}
+                href={hasPairPage(from, pair.to) ? pairPath(from, pair.to) : null}
+                onSelect={() => onSelectPair?.(from, pair.to)}
+                active={isActive}
                 className={`group relative flex flex-col gap-3 overflow-hidden rounded-xl border bg-(--color-surface) p-4 text-left transition-all hover:-translate-y-0.5 hover:border-(--color-brand)/30 hover:bg-(--color-surface-2) hover:hover:shadow-(--color-brand)/5 ${
                   isActive
                     ? "border-(--color-brand) ring-1 ring-(--color-brand)/40"
@@ -95,7 +103,7 @@ export const LiveCurrencyCharts: FC<ILiveCurrencyChartsProps> = ({
                 </p>
                 <div className="flex items-center justify-between gap-2">
                   <p className="text-sm text-(--color-text-muted)">
-                    {entry ? (
+                    {entry && entry.changePct != null ? (
                       <>
                         <span className={entry.up ? "text-(--color-up)" : "text-(--color-down)"}>
                           {entry.up ? "▲" : "▼"} {Math.abs(entry.changePct).toFixed(2)}%
@@ -119,7 +127,7 @@ export const LiveCurrencyCharts: FC<ILiveCurrencyChartsProps> = ({
                     </svg>
                   </span>
                 </div>
-              </button>
+              </PairCard>
             );
           })}
         </div>
@@ -127,3 +135,31 @@ export const LiveCurrencyCharts: FC<ILiveCurrencyChartsProps> = ({
     </section>
   );
 };
+
+/** A pair card: a link to the pair's page when it has one, otherwise a button that loads the pair here. */
+function PairCard({
+  href,
+  onSelect,
+  active,
+  className,
+  children,
+}: {
+  href: string | null;
+  onSelect: () => void;
+  active: boolean;
+  className: string;
+  children: React.ReactNode;
+}) {
+  if (href) {
+    return (
+      <Link href={href} className={className} aria-current={active ? "page" : undefined}>
+        {children}
+      </Link>
+    );
+  }
+  return (
+    <button type="button" onClick={onSelect} aria-pressed={active} className={className}>
+      {children}
+    </button>
+  );
+}

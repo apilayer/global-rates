@@ -31,12 +31,12 @@ async function fetchEurRates(): Promise<IRateTable | null> {
     timestamp?: number;
     error?: { code?: string; message?: string };
   };
-  if (!data.success || !data.rates) {
+  if (!data.success || !data.rates || typeof data.timestamp !== "number") {
     return null;
   }
   return {
     at: Date.now(),
-    timestamp: data.timestamp ?? Math.floor(Date.now() / 1000),
+    timestamp: data.timestamp,
     rates: { ...data.rates, EUR: 1 },
   };
 }
@@ -47,10 +47,14 @@ async function getRates(): Promise<IRateTable | null> {
   if (!inflight) {
     inflight = fetchEurRates()
       .then((fresh) => {
-        if (fresh) cache = fresh;
-        return cache;
+        // Only API data within its 30-minute window is served: a failed refresh returns nothing.
+        cache = fresh;
+        return fresh;
       })
-      .catch(() => cache)
+      .catch(() => {
+        cache = null;
+        return null;
+      })
       .finally(() => {
         inflight = null;
       });

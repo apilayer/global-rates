@@ -64,7 +64,6 @@ export async function GET(request: NextRequest) {
     };
 
     if (!data.success || !data.rates) {
-      if (cached) return NextResponse.json({ rates: cached.rates, stale: true });
       return NextResponse.json(
         { rates: {}, error: data.error?.info || data.error?.message || "Fluctuation failed" },
         { status: 502 }
@@ -73,11 +72,11 @@ export async function GET(request: NextRequest) {
 
     const rates: Record<string, IFluctuationEntry> = {};
     for (const [sym, v] of Object.entries(data.rates)) {
-      if (typeof v.end_rate === "number") {
+      if (typeof v.end_rate === "number" && typeof v.change_pct === "number") {
         rates[sym] = {
           rate: v.end_rate,
-          changePct: v.change_pct ?? 0,
-          up: (v.change ?? 0) >= 0,
+          changePct: v.change_pct,
+          up: v.change_pct >= 0,
         };
       }
     }
@@ -85,7 +84,6 @@ export async function GET(request: NextRequest) {
     cache.set(key, { at: Date.now(), rates });
     return NextResponse.json({ rates });
   } catch {
-    if (cached) return NextResponse.json({ rates: cached.rates, stale: true });
     return NextResponse.json({ rates: {}, error: "unreachable" }, { status: 502 });
   }
 }

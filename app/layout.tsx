@@ -1,7 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Open_Sans, Source_Code_Pro } from "next/font/google";
 import { SITE, SITE_URL } from "@/lib/site";
-import { StructuredData } from "@/components/StructuredData";
 import "./globals.css";
 
 /**
@@ -29,13 +28,12 @@ const sourceCodePro = Source_Code_Pro({
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: `${SITE.name} · Live currency converter and exchange rates`,
+    default: `Currency Converter: Exchange Rates Today · ${SITE.name}`,
     template: `%s · ${SITE.name}`,
   },
   description: SITE.description,
   keywords: [
     "currency converter",
-    "live exchange rates",
     "exchange rate today",
     "convert currency",
     "historical exchange rates",
@@ -44,18 +42,18 @@ export const metadata: Metadata = {
     "mid-market rate",
     "exchangerates api",
   ],
-  alternates: { canonical: "/" },
+  alternates: { canonical: SITE_URL },
   openGraph: {
     type: "website",
     url: SITE_URL,
     siteName: SITE.name,
-    title: `${SITE.tagline} Convert at live mid-market rates.`,
+    title: `Currency Converter: Exchange Rates Today · ${SITE.name}`,
     description: SITE.description,
     locale: SITE.locale,
   },
   twitter: {
     card: "summary_large_image",
-    title: `${SITE.name} · Live currency converter`,
+    title: `Currency Converter: Exchange Rates Today · ${SITE.name}`,
     description: SITE.description,
   },
   robots: {
@@ -91,9 +89,6 @@ export default function RootLayout({
       lang="en"
       className={`${openSans.variable} ${sourceCodePro.variable} h-full antialiased`}
     >
-      <head>
-        <StructuredData />
-      </head>
       <body className="flex min-h-full flex-col bg-(--color-bg) text-(--color-text) antialiased">
         {children}
       </body>
