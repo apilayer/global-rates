@@ -5,6 +5,7 @@ import { Header } from "@/components/layout/Header";
 import { TickerTape } from "@/components/layout/TickerTape";
 import { Footer } from "@/components/layout/Footer";
 import { ConversionTables } from "@/components/features/ConversionTables";
+import { FaqList } from "@/components/features/FaqList";
 import { PairConverter } from "@/components/pair/PairConverter";
 import { RateLineChart } from "@/components/pair/RateLineChart";
 import { getTickerItems } from "@/lib/market";
@@ -124,19 +125,11 @@ export default async function PairPage({ params }: Props) {
             </ul>
           </section>
 
-          <section id="faq" className="mx-auto max-w-[1400px] px-4 sm:px-6">
-            <h2 className="mb-5 text-3xl font-bold tracking-[-0.01em] text-(--color-text)">
-              {from} to {to}: frequently asked questions
-            </h2>
-            <div className="mx-auto max-w-3xl divide-y divide-(--color-border) overflow-hidden rounded-xl border border-(--color-border) bg-(--color-surface)">
-              {c.faqs.map((f) => (
-                <div key={f.question} className="px-5 py-4">
-                  <h3 className="text-sm font-semibold text-(--color-text)">{f.question}</h3>
-                  <p className="mt-2 text-sm leading-relaxed text-(--color-text-muted)">{f.answer}</p>
-                </div>
-              ))}
-            </div>
-          </section>
+          <FaqList
+            title={`${from} to ${to} questions`}
+            intro={`What the ${currencyName(from)} to ${currencyName(to)} rate on this page means and how it has moved.`}
+            items={c.faqs}
+          />
 
           <DeveloperBlock c={c} />
         </div>
