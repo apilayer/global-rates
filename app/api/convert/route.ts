@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { loggedFetch, withApiLogging } from "@/lib/logger";
 
 const API_BASE_URL =
   process.env.EXCHANGERATES_API_BASE_URL || "http://api.exchangeratesapi.io/v1";
@@ -22,7 +23,7 @@ let inflight: Promise<IRateTable | null> | null = null;
 
 async function fetchEurRates(): Promise<IRateTable | null> {
   const params = new URLSearchParams({ access_key: API_KEY });
-  const res = await fetch(`${API_BASE_URL}/latest?${params.toString()}`, {
+  const res = await loggedFetch("upstream:exchangerates-latest", `${API_BASE_URL}/latest?${params.toString()}`, {
     cache: "no-store",
   });
   const data = (await res.json()) as {
@@ -62,7 +63,7 @@ async function getRates(): Promise<IRateTable | null> {
   return inflight;
 }
 
-export async function GET(request: NextRequest) {
+export const GET = withApiLogging("GET /api/convert", async (request: NextRequest) => {
   const { searchParams } = new URL(request.url);
   const from = searchParams.get("from")?.toUpperCase();
   const to = searchParams.get("to")?.toUpperCase();
@@ -109,4 +110,4 @@ export async function GET(request: NextRequest) {
     result,
     date: new Date(table.timestamp * 1000).toISOString().slice(0, 10),
   });
-}
+});

@@ -1,11 +1,12 @@
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
+import { loggedFetch, withApiLogging } from "@/lib/logger";
 
 const API_BASE_URL = process.env.EXCHANGERATES_API_BASE_URL || "http://api.exchangeratesapi.io/v1";
 const API_KEY = process.env.EXCHANGERATES_API_KEY || "";
 
-export async function GET() {
+export const GET = withApiLogging("GET /api/symbols", async (_request: NextRequest) => {
   try {
-    const res = await fetch(`${API_BASE_URL}/symbols?access_key=${API_KEY}`);
+    const res = await loggedFetch("upstream:exchangerates-symbols", `${API_BASE_URL}/symbols?access_key=${API_KEY}`);
 
     if (!res.ok) {
       const error = await res.json().catch(() => ({}));
@@ -23,4 +24,4 @@ export async function GET() {
       { status: 500 }
     );
   }
-}
+});

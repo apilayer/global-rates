@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { countryToCurrency } from "@/lib/constants";
+import { loggedFetch, withApiLogging } from "@/lib/logger";
 
 const IPSTACK_BASE = process.env.IPSTACK_BASE_URL || "http://api.ipstack.com";
 const API_KEY = process.env.IPSTACK_ACCESS_KEY || "";
@@ -27,7 +28,7 @@ interface IpstackResponse {
   error?: { info?: string };
 }
 
-export async function GET(request: NextRequest) {
+export const GET = withApiLogging("GET /api/geo", async (request: NextRequest) => {
   // No key configured → let the client fall back to its default pair.
   if (!API_KEY) {
     return NextResponse.json({ currency: null, reason: "no-key" });
@@ -48,7 +49,7 @@ export async function GET(request: NextRequest) {
   const endpoint = `${IPSTACK_BASE}/${encodeURIComponent(target)}?access_key=${API_KEY}`;
 
   try {
-    const res = await fetch(endpoint, { cache: "no-store" });
+    const res = await loggedFetch("upstream:ipstack-geo", endpoint, { cache: "no-store" });
     const data = (await res.json()) as IpstackResponse;
 
     if (data.error || !data.country_code) {
@@ -74,4 +75,4 @@ export async function GET(request: NextRequest) {
   } catch {
     return NextResponse.json({ currency: null, reason: "unreachable" });
   }
-}
+});

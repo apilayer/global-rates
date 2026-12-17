@@ -14,6 +14,7 @@ import { FAQSection } from "@/components/features/FAQSection";
 import { currencyService } from "@/services/currency.service";
 import { PAIR_STORAGE_KEY, CURRENCIES } from "@/lib/constants";
 import { BASE_PATH } from "@/lib/basePath";
+import { loggedFetch } from "@/lib/logger";
 import { formatTimestamp } from "@/lib/format-time";
 import type { ITickerItem } from "@/components/layout/TickerTape";
 import type { IFluctuation } from "@/components/features/LiveCurrencyCharts";
@@ -72,7 +73,7 @@ export function HomeClient({ initial }: { initial: IHomeInitial }) {
     }
     (async () => {
       try {
-        const res = await fetch(`${BASE_PATH}/api/geo`);
+        const res = await loggedFetch("client:GET /api/geo", `${BASE_PATH}/api/geo`);
         const data = (await res.json()) as { currency?: string | null };
         // Check the visitor's local currency against USD. USD stays the base;
         // the counterpart is whatever ipstack resolves (never hardcoded).

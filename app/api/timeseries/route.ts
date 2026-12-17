@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { loggedFetch, withApiLogging } from "@/lib/logger";
 
 const API_BASE_URL =
   process.env.EXCHANGERATES_API_BASE_URL || "http://api.exchangeratesapi.io/v1";
@@ -40,7 +41,7 @@ function buildCandles(series: { date: string; rate: number }[]): ICandle[] {
   return candles;
 }
 
-export async function GET(request: NextRequest) {
+export const GET = withApiLogging("GET /api/timeseries", async (request: NextRequest) => {
   const { searchParams } = new URL(request.url);
   const base = (searchParams.get("base") || "USD").toUpperCase();
   const symbol = (searchParams.get("to") || "EUR").toUpperCase();
@@ -71,7 +72,7 @@ export async function GET(request: NextRequest) {
   });
 
   try {
-    const res = await fetch(`${API_BASE_URL}/timeseries?${params.toString()}`, {
+    const res = await loggedFetch("upstream:exchangerates-timeseries", `${API_BASE_URL}/timeseries?${params.toString()}`, {
       cache: "no-store",
     });
     const data = (await res.json()) as {
@@ -99,4 +100,4 @@ export async function GET(request: NextRequest) {
   } catch {
     return NextResponse.json({ candles: [], error: "unreachable" }, { status: 502 });
   }
-}
+});

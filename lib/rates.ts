@@ -5,6 +5,8 @@
  * handlers: it reads the API key.
  */
 
+import { loggedFetch } from "./logger";
+
 const API_BASE_URL = process.env.EXCHANGERATES_API_BASE_URL || "http://api.exchangeratesapi.io/v1";
 const API_KEY = process.env.EXCHANGERATES_API_KEY || "";
 
@@ -36,7 +38,7 @@ async function call<T>(path: string, params: Record<string, string>, revalidate:
   if (!API_KEY) return null;
   const qs = new URLSearchParams({ access_key: API_KEY, ...params });
   try {
-    const res = await fetch(`${API_BASE_URL}/${path}?${qs}`, { next: { revalidate } });
+    const res = await loggedFetch(`upstream:exchangerates-${path}`, `${API_BASE_URL}/${path}?${qs}`, { next: { revalidate } });
     const data = (await res.json()) as T & { success?: boolean };
     return data.success ? data : null;
   } catch {

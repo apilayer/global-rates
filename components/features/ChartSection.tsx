@@ -3,6 +3,7 @@
 import { FC, useEffect, useMemo, useState } from "react";
 import { formatNumber } from "@/lib/utils";
 import { BASE_PATH } from "@/lib/basePath";
+import { loggedFetch } from "@/lib/logger";
 import Link from "next/link";
 import { formatTimestamp } from "@/lib/format-time";
 import { hasPairPage, pairPath } from "@/lib/pairs";
@@ -96,7 +97,7 @@ function CandlestickChart({
   useEffect(() => {
     if (initial) return;
     let active = true;
-    fetch(`${BASE_PATH}/api/timeseries?base=${encodeURIComponent(from)}&to=${encodeURIComponent(to)}`)
+    loggedFetch("client:GET /api/timeseries", `${BASE_PATH}/api/timeseries?base=${encodeURIComponent(from)}&to=${encodeURIComponent(to)}`)
       .then((r) => r.json())
       .then((d: { candles?: ICandle[] }) => {
         if (active && Array.isArray(d.candles) && d.candles.length > 0) {

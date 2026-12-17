@@ -1,4 +1,5 @@
 import { BASE_PATH } from "@/lib/basePath";
+import { loggedFetch } from "@/lib/logger";
 import {
   IConvertResult,
   IApiError,
@@ -20,7 +21,7 @@ class CurrencyService {
       params.append("date", date);
     }
 
-    const res = await fetch(`${this.basePath}/convert?${params.toString()}`);
+    const res = await loggedFetch("client:GET /api/convert", `${this.basePath}/convert?${params.toString()}`);
 
     if (!res.ok) {
       const errorData = (await res.json()) as IApiError;
@@ -31,7 +32,7 @@ class CurrencyService {
   }
 
   async getSymbols(): Promise<ICurrencyInfo[]> {
-    const res = await fetch(`${this.basePath}/symbols`);
+    const res = await loggedFetch("client:GET /api/symbols", `${this.basePath}/symbols`);
 
     if (!res.ok) {
       const errorData = (await res.json()) as IApiError;

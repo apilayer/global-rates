@@ -5,6 +5,7 @@ import { CURRENCIES, POPULAR_PAIRS } from "@/lib/constants";
 import { formatNumber } from "@/lib/utils";
 import Link from "next/link";
 import { BASE_PATH } from "@/lib/basePath";
+import { loggedFetch } from "@/lib/logger";
 import { hasPairPage, pairPath } from "@/lib/pairs";
 
 interface ILiveCurrencyChartsProps {
@@ -37,7 +38,7 @@ export const LiveCurrencyCharts: FC<ILiveCurrencyChartsProps> = ({
     if (initial) return;
     let active = true;
     const symbols = pairs.map((p) => p.to).join(",");
-    fetch(`${BASE_PATH}/api/fluctuation?base=${encodeURIComponent(from)}&symbols=${encodeURIComponent(symbols)}`)
+    loggedFetch("client:GET /api/fluctuation", `${BASE_PATH}/api/fluctuation?base=${encodeURIComponent(from)}&symbols=${encodeURIComponent(symbols)}`)
       .then((r) => r.json())
       .then((d: { rates?: Record<string, IFluctuation> }) => {
         if (active && d.rates) setFetched({ from, rates: d.rates });

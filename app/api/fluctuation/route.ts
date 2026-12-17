@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { loggedFetch, withApiLogging } from "@/lib/logger";
 
 const API_BASE_URL =
   process.env.EXCHANGERATES_API_BASE_URL || "http://api.exchangeratesapi.io/v1";
@@ -18,7 +19,7 @@ const cache = new Map<string, { at: number; rates: Record<string, IFluctuationEn
 
 const fmt = (d: Date) => d.toISOString().slice(0, 10);
 
-export async function GET(request: NextRequest) {
+export const GET = withApiLogging("GET /api/fluctuation", async (request: NextRequest) => {
   const { searchParams } = new URL(request.url);
   const base = (searchParams.get("base") || "USD").toUpperCase();
   const symbols = (searchParams.get("symbols") || "")
@@ -54,7 +55,7 @@ export async function GET(request: NextRequest) {
   });
 
   try {
-    const res = await fetch(`${API_BASE_URL}/fluctuation?${params.toString()}`, {
+    const res = await loggedFetch("upstream:exchangerates-fluctuation", `${API_BASE_URL}/fluctuation?${params.toString()}`, {
       cache: "no-store",
     });
     const data = (await res.json()) as {
@@ -86,4 +87,4 @@ export async function GET(request: NextRequest) {
   } catch {
     return NextResponse.json({ rates: {}, error: "unreachable" }, { status: 502 });
   }
-}
+});

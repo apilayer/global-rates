@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { newsTermsForPair } from "@/lib/constants";
+import { loggedFetch, withApiLogging } from "@/lib/logger";
 
 const API_BASE_URL =
   process.env.MEDIASTACK_API_BASE_URL || "http://api.mediastack.com/v1";
@@ -77,7 +78,7 @@ function mapArticles(articles: IMediastackArticle[], term: string): INewsArticle
     .slice(0, 12);
 }
 
-export async function GET(request: NextRequest) {
+export const GET = withApiLogging("GET /api/news", async (request: NextRequest) => {
   const { searchParams } = new URL(request.url);
   const from = (searchParams.get("from") || "USD").toUpperCase();
   const to = (searchParams.get("to") || "GHS").toUpperCase();
@@ -111,7 +112,7 @@ export async function GET(request: NextRequest) {
 
     let json: IMediastackResponse;
     try {
-      const res = await fetch(`${API_BASE_URL}/news?${params.toString()}`, {
+      const res = await loggedFetch("upstream:mediastack-news", `${API_BASE_URL}/news?${params.toString()}`, {
         cache: "no-store",
       });
       json = (await res.json()) as IMediastackResponse;
@@ -136,4 +137,4 @@ export async function GET(request: NextRequest) {
     { articles: [], keyword: cacheKey, error: lastError ?? undefined },
     lastError ? { status: 502 } : undefined
   );
-}
+});
